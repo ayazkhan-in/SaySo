@@ -14,9 +14,17 @@ import {
   X,
 } from "lucide-react";
 import { useSaySoApp } from "@/app/app-context";
+import { StoryCardPreview } from "@/components/story-card-preview";
 import { formatDisplayAuthor, sanitizeQuoteForExport } from "@/lib/privacy";
 import { ACCENT_LIST, ACCENT_THEMES, STORY_TEMPLATE_LIST } from "@/lib/sayso-data";
 import { renderStoryBlob } from "@/lib/story-canvas";
+import {
+  STORY_LAYOUT_LIST,
+  STORY_THEME_LIST,
+  STORY_THEMES,
+  type StoryLayout,
+  type StoryThemeKey,
+} from "@/lib/story-themes";
 import { cn } from "@/lib/utils";
 import type {
   AccentKey,
@@ -33,11 +41,11 @@ const RATIOS: { key: StoryRatio; glyphClass: string }[] = [
 ];
 
 const CATEGORY_ICONS: Record<BusinessCategory, ReactNode> = {
-  cafe: <Coffee className="h-4 w-4" />,
-  salon: <Scissors className="h-4 w-4" />,
-  clinic: <ShieldCheck className="h-4 w-4" />,
-  gym: <Dumbbell className="h-4 w-4" />,
-  retail: <ShoppingBag className="h-4 w-4" />,
+  cafe: <Coffee className="h-3.5 w-3.5" />,
+  salon: <Scissors className="h-3.5 w-3.5" />,
+  clinic: <ShieldCheck className="h-3.5 w-3.5" />,
+  gym: <Dumbbell className="h-3.5 w-3.5" />,
+  retail: <ShoppingBag className="h-3.5 w-3.5" />,
 };
 
 function getStarsString(rating: number, isRecap: boolean, averageRating: number): string {
@@ -80,9 +88,12 @@ export function CreateScreen() {
   );
   const [ratio, setRatio] = useState<StoryRatio>(storyDraft?.ratio ?? "9:16");
   const [tplKey, setTplKey] = useState<StoryTemplateKey>(storyDraft?.template ?? "day");
+  const [themeKey, setThemeKey] = useState<StoryThemeKey>("aurora");
+  const [layoutOverride, setLayoutOverride] = useState<StoryLayout | null>(null);
   const [accentKey, setAccentKey] = useState<AccentKey>(
     storyDraft?.accent ?? business?.accent_color ?? "crimson",
   );
+  const [useAccentStars, setUseAccentStars] = useState(false);
   const [format, setFormat] = useState<"png" | "jpeg">("png");
   const [logoFailed, setLogoFailed] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -126,8 +137,9 @@ export function CreateScreen() {
   const avgRating = pulse?.average_rating ?? business?.google_rating ?? 0;
 
   const tplMeta = STORY_TEMPLATE_LIST.find((t) => t.key === tplKey) ?? STORY_TEMPLATE_LIST[0]!;
+  const activeTheme = STORY_THEMES[themeKey] ?? STORY_THEMES.aurora;
+  const activeLayout = layoutOverride ?? activeTheme.defaultLayout;
   const accent = ACCENT_THEMES[accentKey];
-  const isDark = tplMeta.dark;
 
   const rawQuote = useMemo(() => {
     if (tplKey === "recap") {
@@ -150,8 +162,7 @@ export function CreateScreen() {
     [autoScrub, category, rawQuote],
   );
 
-  const displayQuote =
-    tplKey === "recap" ? sanitized.text : `“${sanitized.text}”`;
+  const displayQuote = tplKey === "recap" ? sanitized.text : `“${sanitized.text}”`;
 
   const displayStars = getStarsString(
     activeReview?.rating ?? storyDraft?.stars ?? 5,
@@ -167,13 +178,6 @@ export function CreateScreen() {
     return storyDraft?.author ? storyDraft.author : "— Verified Guest";
   }, [abbreviate, activeReview, shopName, storyDraft?.author, tplKey]);
 
-  const quotePreviewSize =
-    sanitized.text.length > 155
-      ? "text-[13.5px] leading-[1.35]"
-      : sanitized.text.length > 105
-        ? "text-[15.5px] leading-[1.32]"
-        : "text-[18px] leading-[1.28]";
-
   const persistDraft = (next: {
     review_id?: string | null;
     template?: StoryTemplateKey;
@@ -188,9 +192,25 @@ export function CreateScreen() {
       ratio: next.ratio ?? ratio,
       accent: next.accent ?? accentKey,
       quote: nextReview?.text ?? rawQuote,
-      author: nextReview ? `— ${formatDisplayAuthor(nextReview.author_name, abbreviate)}` : displayAuthor,
+      author: nextReview
+        ? `— ${formatDisplayAuthor(nextReview.author_name, abbreviate)}`
+        : displayAuthor,
       stars: nextReview?.rating ?? 5,
     });
+  };
+
+  const handleSelectTheme = (nextKey: StoryThemeKey) => {
+    setThemeKey(nextKey);
+    setLayoutOverride(null);
+  };
+
+  const handleSelectTemplate = (nextTpl: StoryTemplateKey) => {
+    setTplKey(nextTpl);
+    if (nextTpl === "recap" && !activeTheme.isDarkBackdrop) {
+      setThemeKey("solar");
+      setLayoutOverride(null);
+    }
+    persistDraft({ template: nextTpl });
   };
 
   const handleSelectReview = (review: ReviewRecord) => {
@@ -208,25 +228,30 @@ export function CreateScreen() {
       stars: displayStars,
       quote: displayQuote,
       author: displayAuthor,
-      dark: isDark,
+      dark: activeTheme.isDarkBackdrop,
       accent,
-      logoUrl: business?.logo_url ?? null,
+      themeKey,
+      layout: activeLayout,
+      logoTone: "auto",
+      useAccentStars,
+      logoUrl: business?.logo_url && !logoFailed ? business.logo_url : null,
       format,
       showBadge: true,
     });
 
   const triggerDownload = (blob: Blob) => {
     const ext = format === "jpeg" ? "jpg" : "png";
-    const safeSlug = shopName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "story";
+    const safeSlug =
+      shopName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "story";
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `sayso-${safeSlug}-${tplKey}-${ratio.replace(":", "x")}.${ext}`;
+    link.download = `sayso-${safeSlug}-${themeKey}-${tplKey}-${ratio.replace(":", "x")}.${ext}`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`Story ${ext.toUpperCase()} saved`);
+    showToast(`Saved ${activeTheme.label} Story ${ext.toUpperCase()}`);
   };
 
   const handleDownload = async () => {
@@ -276,304 +301,371 @@ export function CreateScreen() {
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5 px-4 pt-3 pb-6">
+      <div className="mx-auto flex w-full flex-col gap-3.5 px-4 pt-3 pb-6 md:gap-5 md:px-6 md:pt-5 lg:px-8 lg:pt-6 xl:px-10">
         {/* Header */}
         <header className="flex items-center justify-between gap-2 py-1">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-brand-tint text-brand">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-brand-tint text-brand md:h-11 md:w-11">
               <Sparkles className="h-5 w-5" />
             </span>
-            <h1 className="truncate text-[22px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
-              Story Studio
-            </h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-[22px] leading-[1.15] font-bold tracking-[-0.03em] text-ink md:text-[26px]">
+                Story Studio
+              </h1>
+              <p className="hidden truncate text-[13px] font-medium text-ink-muted md:block">
+                14 curated themes · aurora glass, film-grain gradients, and nature backdrops
+              </p>
+            </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-positive-bg px-3 py-1.5 text-[12px] font-semibold text-positive-ink">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-positive-bg px-3 py-1.5 text-[12px] font-semibold text-positive-ink md:px-3.5">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{sanitized.scrubbed ? "Clinic scrubbed" : "Privacy safe"}</span>
           </span>
         </header>
 
-        {/* Aspect Ratio Segmented Control */}
-        <div
-          role="tablist"
-          aria-label="Story aspect ratio"
-          className="grid w-full grid-cols-3 gap-1 rounded-full border border-white/90 bg-black/[0.04] p-1 shadow-[inset_0_1px_2px_rgba(17,17,19,0.05)]"
-        >
-          {RATIOS.map((r) => {
-            const selected = ratio === r.key;
-            return (
-              <button
-                key={r.key}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => {
-                  setRatio(r.key);
-                  persistDraft({ ratio: r.key });
-                }}
-                className={cn(
-                  "relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors",
-                  selected ? "text-ink" : "text-ink-muted hover:text-ink",
-                )}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId="app-studio-ratio-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-white shadow-sm"
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "relative z-10 inline-block rounded-[3px] border-2 border-current",
-                    r.glyphClass,
-                  )}
-                />
-                <span className="relative z-10">{r.key}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Story Card Preview */}
-        <div className="flex w-full items-center justify-center py-1">
+        {/* Main Story Studio Glass Card */}
+        <div className="glass grid grid-cols-1 overflow-hidden rounded-[32px] p-2.5 sm:p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:rounded-[36px]">
+          {/* Left: Airy Live Story Preview Stage */}
           <div
-            className={cn(
-              "relative flex flex-col justify-between overflow-hidden rounded-[28px] border p-5 shadow-[0_26px_54px_-22px_rgba(17,17,19,0.24),0_8px_20px_-12px_rgba(17,17,19,0.08)] transition-all duration-300",
-              ratio === "9:16" && "aspect-[9/16] w-[min(100%,256px)]",
-              ratio === "4:5" && "aspect-[4/5] w-[min(100%,292px)]",
-              ratio === "1:1" && "aspect-square w-[min(100%,300px)]",
-              isDark ? "border-white/14 bg-ink text-white" : "border-white bg-white text-ink",
-            )}
+            className="relative flex min-h-[480px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-black/[0.05] px-4 py-5 sm:min-h-[600px] sm:rounded-[26px] sm:px-5 sm:py-6"
+            style={{
+              background:
+                "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.96) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.52) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",
+            }}
           >
-            {isDark && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full blur-2xl"
-                style={{ backgroundColor: `${accent.main}44` }}
-              />
-            )}
-
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                {business?.logo_url && !logoFailed ? (
-                  <img
-                    src={business.logo_url}
-                    alt={`${shopName} logo`}
-                    onError={() => setLogoFailed(true)}
-                    className="h-8 w-8 shrink-0 rounded-[10px] object-cover ring-1 ring-black/10"
-                  />
-                ) : (
-                  <span
-                    style={{
-                      background: `linear-gradient(180deg, ${accent.main} 0%, ${accent.depth} 100%)`,
-                    }}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
-                  >
-                    {CATEGORY_ICONS[category]}
-                  </span>
-                )}
-                <span className="truncate text-[12px] leading-[1.18] font-semibold">
-                  {shopName}
-                </span>
-              </div>
-              <span
-                style={
-                  isDark
-                    ? { backgroundColor: "rgba(255,255,255,0.14)", color: "#FFFFFF" }
-                    : { backgroundColor: accent.tint, color: accent.ink }
-                }
-                className="shrink-0 rounded-full px-2.5 py-1 text-center text-[10px] leading-tight font-semibold"
-              >
-                {tplMeta.tag}
-              </span>
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${tplKey}-${activeReview?.id ?? "none"}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-                className="relative z-10 flex flex-col gap-2.5 py-2"
-              >
-                <div
-                  style={{ color: accent.main }}
-                  className="text-[16px] leading-none tracking-[2px]"
-                >
-                  {displayStars}
-                </div>
-                <blockquote className={cn("font-bold tracking-[-0.025em] text-pretty", quotePreviewSize)}>
-                  {displayQuote}
-                </blockquote>
-                <span
-                  className={cn(
-                    "text-[12.5px] font-medium",
-                    isDark ? "text-white/70" : "text-ink-muted",
-                  )}
-                >
-                  {displayAuthor}
-                </span>
-              </motion.div>
-            </AnimatePresence>
-
+            {/* Dynamic ambient glow matching selected theme */}
             <div
-              className={cn(
-                "relative z-10 flex items-center justify-between border-t pt-2.5 text-[11px] font-medium",
-                isDark ? "border-white/14 text-white/65" : "border-black/[0.08] text-ink-muted",
-              )}
+              aria-hidden="true"
+              style={{
+                background: `radial-gradient(circle, ${activeTheme.stageGlow} 0%, transparent 68%)`,
+              }}
+              className="pointer-events-none absolute top-1/2 left-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500"
+            />
+
+            {/* Aspect Ratio Segmented Control */}
+            <div
+              role="tablist"
+              aria-label="Story aspect ratio"
+              className="relative z-10 grid w-full max-w-[272px] shrink-0 grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-sm"
             >
-              <span>Made with SaySo</span>
-              <span>Google Review</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Review Selector Row */}
-        {reviews.length > 0 && (
-          <div className="glass-pill flex items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-4">
-            <span className="min-w-0 truncate text-[12.5px] font-medium text-ink-secondary">
-              {activeReview
-                ? `${formatDisplayAuthor(activeReview.author_name, abbreviate)} · ${activeReview.rating}★`
-                : "Select a review"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-full bg-black/[0.055] px-3 text-[12px] font-semibold text-ink transition-colors hover:bg-black/[0.1]"
-            >
-              <span>Change review</span>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        {/* Template Pills */}
-        <div role="group" aria-label="Story templates" className="flex flex-wrap gap-2">
-          {STORY_TEMPLATE_LIST.map((tpl) => {
-            const active = tplKey === tpl.key;
-            return (
-              <button
-                key={tpl.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setTplKey(tpl.key);
-                  persistDraft({ template: tpl.key });
-                }}
-                style={
-                  active
-                    ? {
-                        background: `linear-gradient(180deg, ${accent.main} 0%, ${accent.depth} 100%)`,
-                        borderColor: accent.depth,
-                      }
-                    : undefined
-                }
-                className={cn(
-                  "min-h-[40px] cursor-pointer rounded-full px-4 text-[13.5px] font-semibold whitespace-nowrap transition-transform duration-150 active:scale-[0.96]",
-                  active
-                    ? "border text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_20px_-10px_rgba(17,17,19,0.35)]"
-                    : "glass-pill text-ink hover:bg-white",
-                )}
-              >
-                {tpl.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Brand Accent Swatches */}
-        <div className="flex items-center justify-between gap-3 px-0.5">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[12.5px] font-semibold text-ink-muted">Accent</span>
-            <div role="group" aria-label="Story accent color" className="flex items-center gap-2">
-              {ACCENT_LIST.map((sw) => {
-                const active = accentKey === sw.key;
+              {RATIOS.map((r) => {
+                const selected = ratio === r.key;
                 return (
                   <button
-                    key={sw.key}
+                    key={r.key}
                     type="button"
-                    aria-label={sw.label}
-                    aria-pressed={active}
+                    role="tab"
+                    aria-selected={selected}
                     onClick={() => {
-                      setAccentKey(sw.key);
-                      persistDraft({ accent: sw.key });
+                      setRatio(r.key);
+                      persistDraft({ ratio: r.key });
                     }}
-                    style={{
-                      backgroundColor: sw.main,
-                      boxShadow: active
-                        ? `0 0 0 2px ${sw.main}, 0 0 0 4px rgba(255,255,255,0.95)`
-                        : "0 0 0 1px rgba(17,17,19,0.12)",
-                    }}
-                    className="h-7 w-7 cursor-pointer rounded-full border-2 border-white transition-transform duration-150 hover:scale-105"
-                  />
+                    className={cn(
+                      "relative inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold transition-colors duration-200",
+                      selected ? "text-ink" : "text-ink-muted hover:text-ink",
+                    )}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="app-studio-ratio-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-sm"
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "relative z-10 inline-block rounded-[3px] border-2 border-current",
+                        r.glyphClass,
+                      )}
+                    />
+                    <span className="relative z-10">{r.key}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Live Story Card Frame */}
+            <div className="relative z-10 flex w-full flex-1 items-center justify-center">
+              <StoryCardPreview
+                shopName={shopName}
+                shopIcon={CATEGORY_ICONS[category]}
+                shopLogoUrl={business?.logo_url && !logoFailed ? business.logo_url : null}
+                ratio={ratio}
+                tag={tplMeta.tag}
+                stars={displayStars}
+                quote={displayQuote}
+                author={displayAuthor}
+                themeKey={themeKey}
+                layout={activeLayout}
+                logoTone="auto"
+                accentMain={accent.main}
+                accentDepth={accent.depth}
+                useAccentStars={useAccentStars}
+                animKey={`${activeReview?.id ?? "none"}-${tplKey}-${themeKey}-${activeLayout}`}
+              />
+            </div>
+
+            {/* Layout Switcher Pill */}
+            <div
+              role="group"
+              aria-label="Card layout"
+              className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_6px_18px_-10px_rgba(17,17,19,0.16)] backdrop-blur-sm"
+            >
+              {STORY_LAYOUT_LIST.map((item) => {
+                const selected = activeLayout === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setLayoutOverride(item.key)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all",
+                      selected ? "bg-ink text-white shadow-sm" : "text-ink-muted hover:text-ink",
+                    )}
+                  >
+                    {item.label}
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          {business && !isDefaultAccent && (
-            <button
-              type="button"
-              onClick={() => void updateBusinessSettings({ accent_color: accentKey })}
-              className="cursor-pointer text-[12px] font-semibold text-brand hover:underline"
-            >
-              Save as default
-            </button>
-          )}
-        </div>
-
-        {/* Export Buttons */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void handleDownload()}
-            className="btn-bevel-glass inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-65"
-          >
-            <Download className="h-[18px] w-[18px]" />
-            <span>{format === "jpeg" ? "Save JPG" : "Save PNG"}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void handleShare()}
-            className="btn-bevel-primary inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-65"
-          >
-            <Share className="h-[18px] w-[18px]" />
-            <span>Share</span>
-          </button>
-        </div>
-
-        {/* Privacy Note + Format Toggle */}
-        <div className="flex items-center justify-between gap-2 px-0.5 text-[12px] text-ink-muted">
-          <span className="truncate">
-            {abbreviate ? "First name + initial shown." : "Full reviewer name shown."} Review before
-            posting.
-          </span>
-          <div className="inline-flex shrink-0 items-center rounded-full border border-black/[0.08] bg-white/75 p-0.5">
-            {(["png", "jpeg"] as const).map((fmt) => (
-              <button
-                key={fmt}
-                type="button"
-                onClick={() => setFormat(fmt)}
-                className={cn(
-                  "cursor-pointer rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase transition-colors",
-                  format === fmt ? "bg-ink text-white" : "text-ink-muted hover:text-ink",
+          {/* Right: Calm Studio Controls */}
+          <div className="flex flex-col justify-center gap-5 px-2.5 py-5 sm:gap-6 sm:px-[clamp(18px,3vw,40px)] sm:py-7">
+            {/* 1. Featured Google Review Picker */}
+            {reviews.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-[20px] border border-black/[0.06] bg-white/75 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-ink-muted">
+                      Featured review
+                    </span>
+                    <span className="block truncate text-[13.5px] font-bold text-ink">
+                      {activeReview
+                        ? `${formatDisplayAuthor(activeReview.author_name, abbreviate)} · ${activeReview.rating}★`
+                        : "Select a review"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                    className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-full bg-black/[0.055] px-3 text-[12px] font-semibold text-ink transition-colors hover:bg-black/[0.1]"
+                  >
+                    <span>Change review</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                {activeReview && tplKey !== "recap" && (
+                  <p className="line-clamp-2 text-[12.5px] leading-[1.42] text-ink-secondary">
+                    “{activeReview.text.trim().replace(/^["“]|["”]$/g, "")}”
+                  </p>
                 )}
+              </div>
+            )}
+
+            {/* 2. Pure Visual Theme Deck (all 14 themes) */}
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-bold tracking-[-0.01em] text-ink">
+                  {activeTheme.label}
+                </span>
+                <span className="text-[11.5px] font-medium text-ink-muted">14 themes</span>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Story themes"
+                className="no-scrollbar flex flex-nowrap gap-2.5 overflow-x-auto px-0.5 py-1.5 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0"
               >
-                {fmt === "jpeg" ? "JPG" : "PNG"}
-              </button>
-            ))}
+                {STORY_THEME_LIST.map((t) => {
+                  const active = t.key === themeKey;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      title={t.label}
+                      aria-label={`${t.label} theme`}
+                      aria-pressed={active}
+                      onClick={() => handleSelectTheme(t.key)}
+                      className={cn(
+                        "group relative aspect-[3/4] w-[58px] shrink-0 cursor-pointer overflow-hidden rounded-[15px] transition-all duration-200 sm:w-auto",
+                        active
+                          ? "-translate-y-0.5 shadow-[0_12px_24px_-8px_rgba(17,17,19,0.42)] ring-2 ring-ink ring-offset-2 ring-offset-[#f8f9fc]"
+                          : "border border-black/[0.08] shadow-[0_4px_12px_-6px_rgba(17,17,19,0.2)] hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-8px_rgba(17,17,19,0.3)]",
+                      )}
+                      style={{ background: t.cssBackground }}
+                    >
+                      {t.bgImage && (
+                        <img
+                          src={t.bgImage}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[15px] shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]"
+                      />
+                      {active && (
+                        <span className="absolute right-1.5 bottom-1.5 inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_6px_rgba(0,0,0,0.28)]">
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. Single-Row Story Type + Brand Accent Dots */}
+            <div className="flex flex-col gap-4">
+              <div
+                role="group"
+                aria-label="Story type"
+                className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5"
+              >
+                {STORY_TEMPLATE_LIST.map((tpl) => {
+                  const active = tplKey === tpl.key;
+                  const shortLabel =
+                    tpl.key === "day"
+                      ? "Daily"
+                      : tpl.key === "month"
+                        ? "Monthly"
+                        : tpl.key === "recap"
+                          ? "Recap"
+                          : tpl.key === "milestone"
+                            ? "Milestone"
+                            : "Thanks";
+                  return (
+                    <button
+                      key={tpl.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectTemplate(tpl.key)}
+                      style={
+                        active
+                          ? {
+                              background: `linear-gradient(180deg, ${accent.main} 0%, ${accent.depth} 100%)`,
+                              borderColor: accent.depth,
+                            }
+                          : undefined
+                      }
+                      className={cn(
+                        "min-h-[34px] shrink-0 cursor-pointer rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all",
+                        active
+                          ? "border text-white shadow-[0_6px_14px_-6px_rgba(17,17,19,0.35)]"
+                          : "border border-black/[0.07] bg-white/85 text-ink-secondary hover:bg-white hover:text-ink",
+                      )}
+                    >
+                      {shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[11.5px] font-medium text-ink-muted">Accent</span>
+                  <div
+                    role="group"
+                    aria-label="Story accent color"
+                    className="flex items-center gap-2.5"
+                  >
+                    {ACCENT_LIST.map((sw) => {
+                      const active = accentKey === sw.key;
+                      return (
+                        <button
+                          key={sw.key}
+                          type="button"
+                          title={sw.label}
+                          aria-label={sw.label}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setAccentKey(sw.key);
+                            setUseAccentStars(true);
+                            persistDraft({ accent: sw.key });
+                          }}
+                          style={{
+                            backgroundColor: sw.main,
+                            boxShadow: active
+                              ? `0 0 0 2px #f8f9fc, 0 0 0 3.5px ${sw.main}`
+                              : "0 0 0 1px rgba(17,17,19,0.14)",
+                          }}
+                          className="h-6 w-6 cursor-pointer rounded-full transition-transform duration-150 hover:scale-110"
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {business && !isDefaultAccent && (
+                  <button
+                    type="button"
+                    onClick={() => void updateBusinessSettings({ accent_color: accentKey })}
+                    className="cursor-pointer text-[12px] font-semibold text-brand hover:underline"
+                  >
+                    Save as default
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 4. Actions + Format Toggle */}
+            <div className="flex flex-col gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => void handleDownload()}
+                  className="btn-bevel-glass inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] disabled:opacity-65"
+                >
+                  <Download className="h-[17px] w-[17px]" />
+                  <span>{format === "jpeg" ? "Save JPG" : "Save PNG"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => void handleShare()}
+                  className="btn-bevel-primary inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] disabled:opacity-65"
+                >
+                  <Share className="h-[17px] w-[17px]" />
+                  <span>Share</span>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-0.5 text-[11.5px] text-ink-muted">
+                <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-positive-ink" />
+                  <span className="truncate">
+                    {abbreviate ? "First name + initial only." : "Full reviewer name shown."}
+                  </span>
+                </span>
+                <div className="inline-flex shrink-0 items-center rounded-full border border-black/[0.08] bg-white/75 p-0.5">
+                  {(["png", "jpeg"] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      onClick={() => setFormat(fmt)}
+                      className={cn(
+                        "cursor-pointer rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase transition-colors",
+                        format === fmt ? "bg-ink text-white" : "text-ink-muted hover:text-ink",
+                      )}
+                    >
+                      {fmt === "jpeg" ? "JPG" : "PNG"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Sheet: Change Review Picker */}
+      {/* Bottom Sheet / Modal: Change Review Picker */}
       <AnimatePresence>
         {pickerOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
@@ -592,11 +684,11 @@ export function CreateScreen() {
               role="dialog"
               aria-modal="true"
               aria-label="Choose a review"
-              initial={{ y: "100%", opacity: 0.92 }}
+              initial={{ y: 36, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "100%", opacity: 0.92 }}
+              exit={{ y: 24, opacity: 0 }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="glass-strong relative z-10 flex max-h-[82vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[32px] p-5 pb-7 sm:rounded-[32px]"
+              className="glass-strong relative z-10 flex max-h-[82vh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[32px] p-5 pb-7 sm:rounded-[32px] sm:p-6"
             >
               <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-black/[0.12] sm:hidden" />
 

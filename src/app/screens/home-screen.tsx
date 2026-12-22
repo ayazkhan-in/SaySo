@@ -174,13 +174,18 @@ export function HomeScreen() {
 
   if (!business || !pulse) {
     return (
-      <div className="mx-auto flex w-full max-w-[460px] flex-col gap-4 px-4 pt-4 pb-8">
+      <div className="mx-auto flex w-full flex-col gap-4 px-4 pt-4 pb-8 md:px-6 lg:px-8 lg:pt-6">
         <div className="glass h-16 animate-pulse rounded-[24px]" />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <div className="glass h-28 animate-pulse rounded-[24px]" />
           <div className="glass h-28 animate-pulse rounded-[24px]" />
+          <div className="glass hidden h-28 animate-pulse rounded-[24px] lg:block" />
+          <div className="glass hidden h-28 animate-pulse rounded-[24px] lg:block" />
         </div>
-        <div className="glass h-48 animate-pulse rounded-[28px]" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="glass h-64 animate-pulse rounded-[28px] lg:col-span-7" />
+          <div className="glass h-64 animate-pulse rounded-[28px] lg:col-span-5" />
+        </div>
         {!loadingData && (
           <div className="glass rounded-[28px] p-5 text-center">
             <p className="text-[15px] font-semibold text-ink">No shop connected yet</p>
@@ -216,60 +221,78 @@ export function HomeScreen() {
 
   return (
     <>
-      <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5 px-4 pt-3 pb-6">
+      <div className="mx-auto flex w-full flex-col gap-3.5 px-4 pt-3 pb-6 md:gap-5 md:px-6 md:pt-5 lg:px-8 lg:pt-6 xl:px-10">
         {/* Top Header */}
         <header className="flex items-center justify-between gap-3 py-1">
           <div className="flex min-w-0 items-center gap-3">
             <SaySoCircleMark />
             <div className="min-w-0">
-              <h1 className="truncate text-[18px] leading-[1.2] font-bold tracking-[-0.025em] text-ink">
+              <h1 className="truncate text-[18px] leading-[1.2] font-bold tracking-[-0.025em] text-ink md:text-[24px] lg:text-[26px]">
                 {business.name}
               </h1>
-              <p className="truncate text-[12.5px] font-medium text-ink-muted">
+              <p className="truncate text-[12.5px] font-medium text-ink-muted md:text-[13.5px]">
                 Synced {formatRelativeTime(business.last_synced_at)} · Google
+                {business.address ? (
+                  <span className="hidden md:inline"> · {business.address}</span>
+                ) : null}
               </p>
             </div>
           </div>
 
-          {backend.mode === "local_demo" ? (
+          <div className="flex shrink-0 items-center gap-2.5">
+            {backend.mode === "local_demo" ? (
+              <button
+                type="button"
+                onClick={() => void toggleDemoLowVolume()}
+                className="glass-pill inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink-secondary transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] md:min-h-[40px] md:px-4"
+                aria-label={
+                  pulse.is_low_volume ? "Switch to Bakery demo" : "Switch to Low-volume demo"
+                }
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5 text-ink-muted" />
+                <span>{pulse.is_low_volume ? "Bakery" : "Low-vol"}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={syncing}
+                onClick={() => void syncNow()}
+                className="glass-pill inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink-secondary transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:opacity-65 md:min-h-[40px] md:px-4"
+                aria-label="Sync Google reviews"
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5 text-brand", syncing && "animate-spin")} />
+                <span>{syncing ? "Syncing" : "Sync"}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => void toggleDemoLowVolume()}
-              className="glass-pill inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink-secondary transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96]"
-              aria-label={pulse.is_low_volume ? "Switch to Bakery demo" : "Switch to Low-volume demo"}
+              onClick={() =>
+                highlightReview ? openCreateWithReview(highlightReview) : navigate("/app/create")
+              }
+              className="btn-bevel-primary hidden min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] md:inline-flex"
             >
-              <ArrowLeftRight className="h-3.5 w-3.5 text-ink-muted" />
-              <span>{pulse.is_low_volume ? "Bakery" : "Low-vol"}</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Create Story</span>
             </button>
-          ) : (
-            <button
-              type="button"
-              disabled={syncing}
-              onClick={() => void syncNow()}
-              className="glass-pill inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink-secondary transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.96] disabled:opacity-65"
-              aria-label="Sync Google reviews"
-            >
-              <RefreshCw className={cn("h-3.5 w-3.5 text-brand", syncing && "animate-spin")} />
-              <span>{syncing ? "Syncing" : "Sync"}</span>
-            </button>
-          )}
+          </div>
         </header>
 
-        {/* KPI Cards */}
+        {/* KPI Cards + Main Grid */}
         {pulse.is_low_volume ? (
-          <>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3.5 md:gap-5 lg:grid-cols-12">
+            <div className="grid grid-cols-2 gap-3 md:gap-4 lg:col-span-5">
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col justify-between gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Google Rating</span>
                   <Star className="h-4 w-4 fill-brand text-brand" />
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.average_rating > 0 ? `${pulse.average_rating.toFixed(1)} ★` : "—"}
                   </span>
                   <span className="text-[12.5px] font-semibold text-positive-ink">New</span>
@@ -279,14 +302,14 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col justify-between gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Total Reviews</span>
                   <MessageSquareText className="h-4 w-4 fill-brand/15 text-brand" />
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.total_reviews}
                   </span>
                   <span className="text-[12.5px] font-semibold text-ink-muted">Early</span>
@@ -295,37 +318,108 @@ export function HomeScreen() {
             </div>
 
             {/* Low-Volume Unlock Card */}
-            <section className="glass flex items-center gap-4 rounded-[28px] p-5">
+            <section className="glass flex items-center gap-4 rounded-[28px] p-5 lg:col-span-7 md:gap-5 md:p-6">
               <ProgressRing
                 pct={unlockPct}
                 label={`${pulse.total_reviews}/${pulse.low_volume_threshold}`}
-                size={58}
+                size={64}
               />
               <div className="min-w-0">
-                <h2 className="text-[16px] leading-[1.25] font-bold tracking-[-0.02em] text-ink">
+                <h2 className="text-[16px] leading-[1.25] font-bold tracking-[-0.02em] text-ink md:text-[18px]">
                   Themes unlock at {pulse.low_volume_threshold} reviews
                 </h2>
-                <p className="mt-1 text-[13px] leading-[1.42] text-ink-muted">
+                <p className="mt-1 text-[13px] leading-[1.45] text-ink-muted md:text-[14px]">
                   We wait for {pulse.low_volume_threshold} verified Google reviews before
                   summarizing patterns.
                 </p>
               </div>
             </section>
-          </>
+
+            {/* Highlight Review & Web Card side by side on desktop */}
+            <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:gap-5 lg:col-span-12">
+              {highlightReview && sanitizedHighlight && (
+                <section className="glass flex flex-col justify-between gap-4 rounded-[28px] p-5 md:p-6">
+                  <div className="flex flex-col gap-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      {isClinicScrubbed ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-positive-bg px-3 py-1 text-[12px] font-semibold text-positive-ink">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          Health details scrubbed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-tint px-3 py-1 text-[12px] font-semibold text-brand-ink">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Highlight · {highlightReview.rating}★
+                        </span>
+                      )}
+                      <span className="truncate text-[13px] font-medium text-ink-muted">
+                        {highlightAuthor}
+                      </span>
+                    </div>
+
+                    <blockquote className="text-[15.5px] leading-[1.48] font-medium text-ink md:text-[17px]">
+                      “{sanitizedHighlight.text}”
+                    </blockquote>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openCreateWithReview(highlightReview)}
+                    className="btn-bevel-primary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                  >
+                    <Share className="h-[17px] w-[17px]" />
+                    <span>Create Instagram Story</span>
+                  </button>
+                </section>
+              )}
+
+              {/* Isolated Layer 2: What the Web Says */}
+              <button
+                type="button"
+                onClick={() => setWebSheetOpen(true)}
+                className="glass flex w-full cursor-pointer items-center gap-3.5 rounded-[28px] p-5 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] md:p-6"
+              >
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-black/[0.045] text-ink-muted">
+                  <Globe className={cn("h-5 w-5", analyzingWeb && "animate-pulse text-brand")} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[15.5px] font-bold tracking-[-0.02em] text-ink md:text-[16.5px]">
+                      What the Web Says
+                    </span>
+                    <span className="shrink-0 rounded-full bg-black/[0.055] px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
+                      Separate
+                    </span>
+                  </div>
+                  <p className="mt-1 truncate text-[12.5px] font-medium text-ink-muted md:text-[13.5px]">
+                    {analyzingWeb
+                      ? "Scanning Zomato, Tripadvisor & blogs…"
+                      : webSourcesLabel
+                        ? webSourcesLabel
+                        : webSummary?.status === "no_mentions"
+                          ? "No significant mentions found"
+                          : "Tap to scan Zomato, Tripadvisor & blogs"}
+                  </p>
+                </div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-ink-muted" />
+              </button>
+            </div>
+          </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            {/* 4-column KPI strip on desktop */}
+            <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Google Rating</span>
                   <Star className="h-4 w-4 fill-brand text-brand" />
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.average_rating > 0 ? `${pulse.average_rating.toFixed(1)} ★` : "—"}
                   </span>
                   {pulse.rating_delta !== null && pulse.rating_delta !== 0 && (
@@ -344,14 +438,14 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Total Reviews</span>
                   <MessageSquareText className="h-4 w-4 fill-brand/15 text-brand" />
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.total_reviews}
                   </span>
                   {pulse.review_count_delta_pct !== null && pulse.review_count_delta_pct !== 0 && (
@@ -371,14 +465,14 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Positive</span>
                   <ThumbsUp className="h-4 w-4 fill-positive text-positive" />
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.positive_pct}%
                   </span>
                   <span className="tabular text-[13px] font-semibold text-positive-ink">
@@ -390,14 +484,14 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => navigate("/app/reviews")}
-                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                className="glass flex cursor-pointer flex-col gap-2.5 rounded-[24px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] md:p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-semibold text-ink-muted">Needs Fix</span>
                   <Flag className="h-4 w-4 fill-negative text-negative" />
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink">
+                  <span className="tabular text-[28px] leading-none font-bold tracking-[-0.03em] text-ink md:text-[32px]">
                     {pulse.needs_fix_pct}%
                   </span>
                   <span className="tabular text-[13px] font-semibold text-negative-ink">
@@ -407,153 +501,167 @@ export function HomeScreen() {
               </button>
             </div>
 
-            {/* Themes Card */}
-            <section className="glass flex flex-col gap-4 rounded-[28px] p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <ProgressRing pct={pulse.positive_pct} label={`${pulse.positive_pct}%`} size={56} />
-                  <div className="min-w-0">
-                    <h2 className="text-[18px] leading-[1.2] font-bold tracking-[-0.025em] text-ink">
-                      Themes
-                    </h2>
-                    <p className="truncate text-[12.5px] font-medium text-ink-muted">
-                      Share of Google Reviews
-                    </p>
+            {/* Asymmetric 12-col Dashboard Body */}
+            <div className="grid grid-cols-1 gap-3.5 md:gap-5 lg:grid-cols-12 lg:items-start">
+              {/* Left: Themes Card */}
+              <section className="glass flex flex-col gap-4 rounded-[28px] p-5 md:p-6 lg:col-span-7">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <ProgressRing
+                      pct={pulse.positive_pct}
+                      label={`${pulse.positive_pct}%`}
+                      size={58}
+                    />
+                    <div className="min-w-0">
+                      <h2 className="text-[18px] leading-[1.2] font-bold tracking-[-0.025em] text-ink md:text-[20px]">
+                        Themes
+                      </h2>
+                      <p className="truncate text-[12.5px] font-medium text-ink-muted md:text-[13.5px]">
+                        Share of Google Reviews
+                      </p>
+                    </div>
                   </div>
+                  <span className="tabular shrink-0 rounded-full bg-brand-tint px-3 py-1 text-[12px] font-semibold text-brand-ink">
+                    {pulse.total_reviews} total
+                  </span>
                 </div>
-                <span className="tabular shrink-0 rounded-full bg-brand-tint px-3 py-1 text-[12px] font-semibold text-brand-ink">
-                  {pulse.total_reviews} total
-                </span>
-              </div>
 
-              {pulse.themes.length > 0 ? (
-                <div className="flex flex-col gap-3.5 pt-0.5">
-                  {pulse.themes.slice(0, 5).map((theme) => {
-                    const barWidth = Math.min(
-                      100,
-                      Math.max(8, Math.round((theme.share_pct / Math.max(maxThemeShare * 1.25, 32)) * 100)),
-                    );
-                    return (
-                      <button
-                        key={theme.topic}
-                        type="button"
-                        onClick={() => navigate("/app/reviews")}
-                        className="group flex w-full cursor-pointer flex-col gap-1.5 text-left"
-                      >
-                        <div className="flex items-center justify-between gap-2.5">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span
-                              className={cn(
-                                "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]",
-                                theme.sentiment === "positive" &&
-                                  "bg-positive-bg text-positive-ink",
-                                theme.sentiment === "negative" &&
-                                  "bg-negative-bg text-negative-ink",
-                                theme.sentiment === "mixed" && "bg-mixed-bg text-mixed-ink",
-                              )}
-                            >
-                              {getThemeIcon(theme)}
-                            </span>
-                            <span className="truncate text-[14px] font-semibold text-ink transition-colors group-hover:text-brand">
-                              {theme.label}
+                {pulse.themes.length > 0 ? (
+                  <div className="flex flex-col gap-4 pt-1">
+                    {pulse.themes.slice(0, 6).map((theme) => {
+                      const barWidth = Math.min(
+                        100,
+                        Math.max(
+                          8,
+                          Math.round((theme.share_pct / Math.max(maxThemeShare * 1.25, 32)) * 100),
+                        ),
+                      );
+                      return (
+                        <button
+                          key={theme.topic}
+                          type="button"
+                          onClick={() => navigate("/app/reviews")}
+                          className="group flex w-full cursor-pointer flex-col gap-2 text-left"
+                        >
+                          <div className="flex items-center justify-between gap-2.5">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                className={cn(
+                                  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]",
+                                  theme.sentiment === "positive" &&
+                                    "bg-positive-bg text-positive-ink",
+                                  theme.sentiment === "negative" &&
+                                    "bg-negative-bg text-negative-ink",
+                                  theme.sentiment === "mixed" && "bg-mixed-bg text-mixed-ink",
+                                )}
+                              >
+                                {getThemeIcon(theme)}
+                              </span>
+                              <span className="truncate text-[14px] font-semibold text-ink transition-colors group-hover:text-brand md:text-[15px]">
+                                {theme.label}
+                              </span>
+                            </div>
+                            <span className="tabular shrink-0 text-[13.5px] font-bold text-ink md:text-[14.5px]">
+                              {theme.share_pct}%
                             </span>
                           </div>
-                          <span className="tabular shrink-0 text-[13.5px] font-bold text-ink">
-                            {theme.share_pct}%
+                          <div className="h-[8px] w-full overflow-hidden rounded-full bg-black/[0.055]">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${barWidth}%` }}
+                              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                              className="h-full rounded-full"
+                              style={{
+                                background: "linear-gradient(90deg, #ea3541 0%, #d92632 100%)",
+                              }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[13.5px] text-ink-muted">
+                    Themes are updating from your latest Google reviews.
+                  </p>
+                )}
+              </section>
+
+              {/* Right Column: Highlight Review + Isolated Web Summary */}
+              <div className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:gap-5 lg:col-span-5 lg:flex lg:flex-col">
+                {highlightReview && sanitizedHighlight && (
+                  <section className="glass flex flex-col justify-between gap-4 rounded-[28px] p-5 md:p-6">
+                    <div className="flex flex-col gap-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        {isClinicScrubbed ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-positive-bg px-3 py-1 text-[12px] font-semibold text-positive-ink">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            Health details scrubbed
                           </span>
-                        </div>
-                        <div className="h-[7px] w-full overflow-hidden rounded-full bg-black/[0.055]">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${barWidth}%` }}
-                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                            className="h-full rounded-full"
-                            style={{
-                              background: "linear-gradient(90deg, #ea3541 0%, #d92632 100%)",
-                            }}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-[13.5px] text-ink-muted">
-                  Themes are updating from your latest Google reviews.
-                </p>
-              )}
-            </section>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-tint px-3 py-1 text-[12px] font-semibold text-brand-ink">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Highlight · {highlightReview.rating}★
+                          </span>
+                        )}
+                        <span className="truncate text-[13px] font-medium text-ink-muted">
+                          {highlightAuthor}
+                        </span>
+                      </div>
+
+                      <blockquote className="text-[15.5px] leading-[1.48] font-medium text-ink md:text-[17px]">
+                        “{sanitizedHighlight.text}”
+                      </blockquote>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openCreateWithReview(highlightReview)}
+                      className="btn-bevel-primary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
+                    >
+                      <Share className="h-[17px] w-[17px]" />
+                      <span>Create Instagram Story</span>
+                    </button>
+                  </section>
+                )}
+
+                {/* Isolated Layer 2: What the Web Says */}
+                <button
+                  type="button"
+                  onClick={() => setWebSheetOpen(true)}
+                  className="glass flex w-full cursor-pointer items-center gap-3.5 rounded-[28px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] md:p-5"
+                >
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-black/[0.045] text-ink-muted">
+                    <Globe className={cn("h-5 w-5", analyzingWeb && "animate-pulse text-brand")} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-[15.5px] font-bold tracking-[-0.02em] text-ink">
+                        What the Web Says
+                      </span>
+                      <span className="shrink-0 rounded-full bg-black/[0.055] px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
+                        Separate
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[12.5px] font-medium text-ink-muted">
+                      {analyzingWeb
+                        ? "Scanning Zomato, Tripadvisor & blogs…"
+                        : webSourcesLabel
+                          ? webSourcesLabel
+                          : webSummary?.status === "no_mentions"
+                            ? "No significant mentions found"
+                            : "Tap to scan Zomato, Tripadvisor & blogs"}
+                    </p>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-ink-muted" />
+                </button>
+              </div>
+            </div>
           </>
         )}
-
-        {/* Highlight Review Card */}
-        {highlightReview && sanitizedHighlight && (
-          <section className="glass flex flex-col gap-3.5 rounded-[28px] p-5">
-            <div className="flex items-center justify-between gap-2">
-              {isClinicScrubbed ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-positive-bg px-3 py-1 text-[12px] font-semibold text-positive-ink">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Health details scrubbed
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-tint px-3 py-1 text-[12px] font-semibold text-brand-ink">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Highlight · {highlightReview.rating}★
-                </span>
-              )}
-              <span className="truncate text-[13px] font-medium text-ink-muted">
-                {highlightAuthor}
-              </span>
-            </div>
-
-            <blockquote className="text-[15.5px] leading-[1.45] font-medium text-ink">
-              “{sanitizedHighlight.text}”
-            </blockquote>
-
-            <button
-              type="button"
-              onClick={() => openCreateWithReview(highlightReview)}
-              className="btn-bevel-primary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
-            >
-              <Share className="h-[17px] w-[17px]" />
-              <span>Create Instagram Story</span>
-            </button>
-          </section>
-        )}
-
-        {/* Isolated Layer 2: What the Web Says */}
-        <button
-          type="button"
-          onClick={() => setWebSheetOpen(true)}
-          className="glass flex w-full cursor-pointer items-center gap-3.5 rounded-[28px] p-4 text-left transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
-        >
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-black/[0.045] text-ink-muted">
-            <Globe className={cn("h-5 w-5", analyzingWeb && "animate-pulse text-brand")} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-[15.5px] font-bold tracking-[-0.02em] text-ink">
-                What the Web Says
-              </span>
-              <span className="shrink-0 rounded-full bg-black/[0.055] px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
-                Separate
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-[12.5px] font-medium text-ink-muted">
-              {analyzingWeb
-                ? "Scanning Zomato, Tripadvisor & blogs…"
-                : webSourcesLabel
-                  ? webSourcesLabel
-                  : webSummary?.status === "no_mentions"
-                    ? "No significant mentions found"
-                    : "Tap to scan Zomato, Tripadvisor & blogs"}
-            </p>
-          </div>
-          <ExternalLink className="h-4 w-4 shrink-0 text-ink-muted" />
-        </button>
       </div>
 
-      {/* Bottom Sheet: What the Web Says */}
+      {/* Bottom Sheet / Modal: What the Web Says */}
       <AnimatePresence>
         {webSheetOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
@@ -571,11 +679,11 @@ export function HomeScreen() {
               role="dialog"
               aria-modal="true"
               aria-label="What the Web Says"
-              initial={{ y: "100%", opacity: 0.9 }}
+              initial={{ y: 36, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "100%", opacity: 0.9 }}
+              exit={{ y: 24, opacity: 0 }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="glass-strong relative z-10 flex max-h-[84vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[32px] p-5 pb-7 sm:rounded-[32px]"
+              className="glass-strong relative z-10 flex max-h-[84vh] w-full max-w-[540px] flex-col overflow-hidden rounded-t-[32px] p-5 pb-7 sm:rounded-[32px] sm:p-6"
             >
               <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-black/[0.12] sm:hidden" />
 

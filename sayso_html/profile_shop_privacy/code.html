@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaySo — Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D92632',
+        'primary-depth': '#B81D27',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDECEC',
+        'on-primary-container': '#A61B24',
+        'surface': '#F6F6F8',
+        'on-surface': '#111113',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#111113',
+        'on-surface-variant': '#6E6E73',
+        'divider': '#E5E5EA',
+        'dark-recap': '#111113',
+        'on-dark-recap': '#FFFFFF',
+        'positive': '#16A34A',
+        'positive-container': '#DCFCE7',
+        'on-positive-container': '#15803D',
+        'neutral': '#6E6E73',
+        'neutral-container': '#F2F2F7',
+        'on-neutral-container': '#52525B',
+        'mixed': '#D97706',
+        'mixed-container': '#FEF3C7',
+        'on-mixed-container': '#92400E',
+        'negative': '#DC2626',
+        'negative-container': '#FEE2E2',
+        'on-negative-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'page-x': '16px',
+        'card-pad': '16px',
+        'section-gap': '16px',
+        'tap-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@600..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 600; }
+    .squircle { corner-shape: squircle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-md mx-auto w-full min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-x pt-xl pb-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <span class="w-10 h-10 rounded-md squircle bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+          <span class="material-symbols-rounded text-headline-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+        </span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">My Shop</h1>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-x pb-xl flex flex-col gap-section-gap">
+      <!-- Shop Card -->
+      <section class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="w-12 h-12 rounded-md squircle bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary inline-flex items-center justify-center shadow-sm ring-1 ring-inset ring-white/25">
+              <span class="material-symbols-rounded text-headline-md" aria-hidden="true">bakery_dining</span>
+            </span>
+            <div class="flex flex-col">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Hearth &amp; Crumb</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">412 Maple St · Portland</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-positive-container text-on-positive-container font-label text-label-sm">
+            <span class="material-symbols-rounded text-label-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+            <span>Verified</span>
+          </span>
+        </div>
+        <a href="../onboarding-search/OnboardingSearch.html" class="w-full min-h-tap-min inline-flex items-center justify-center gap-sm px-lg py-md rounded-full bg-surface-container border border-divider text-on-surface shadow-sm hover:bg-surface transition-colors duration-tap-feedback">
+          <span class="material-symbols-rounded text-title-md" aria-hidden="true">swap_horiz</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Switch Google listing</span>
+        </a>
+      </section>
+
+      <!-- Sync Card with Connection Diagram -->
+      <section class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <span class="w-11 h-11 rounded-md squircle bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-headline-md" aria-hidden="true">sync</span>
+          </span>
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Google Sync</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">142 reviews · 12m ago</span>
+          </div>
+        </div>
+        <button type="button" class="min-h-tap-min px-xl py-md rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25 hover:opacity-95 transition-opacity duration-tap-feedback">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Sync now</span>
+        </button>
+      </section>
+
+      <!-- Privacy Card -->
+      <section class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex flex-col gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-rounded text-on-positive-container text-title-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Privacy</h2>
+        </div>
+        <div class="flex items-center justify-between py-xs border-t border-divider">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">First-name + initial only</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-positive-container bg-positive-container px-md py-xs rounded-full">On</span>
+        </div>
+        <div class="flex items-center justify-between py-xs border-t border-divider">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Auto-scrub clinic details</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-positive-container bg-positive-container px-md py-xs rounded-full">On</span>
+        </div>
+      </section>
+
+      <button type="button" class="w-full min-h-tap-min inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-negative-container border border-negative/20 text-on-negative-container shadow-sm hover:opacity-95 transition-opacity duration-tap-feedback">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">delete</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete shop &amp; data</span>
+      </button>
+    </main>
+
+    <!-- Floating Glass UI Pill 4-Tab Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-md z-20 mx-page-x mb-md rounded-full bg-surface-container/90 backdrop-blur-xl border border-divider shadow-lg ring-1 ring-inset ring-white px-sm py-xs grid grid-cols-4 gap-xs">
+      <a href="../home/Home.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../reviews/Reviews.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">reviews</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reviews</span>
+      </a>
+      <a href="../create/Create.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Create</span>
+      </a>
+      <a href="../profile/Profile.html" aria-current="page" class="min-h-tap-min rounded-full bg-primary-container/80 flex flex-col items-center justify-center gap-xs text-on-primary-container">
+        <span class="material-symbols-rounded text-title-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

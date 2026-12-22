@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaySo — Create Story</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D92632',
+        'primary-depth': '#B81D27',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDECEC',
+        'on-primary-container': '#A61B24',
+        'surface': '#F6F6F8',
+        'on-surface': '#111113',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#111113',
+        'on-surface-variant': '#6E6E73',
+        'divider': '#E5E5EA',
+        'dark-recap': '#111113',
+        'on-dark-recap': '#FFFFFF',
+        'positive': '#16A34A',
+        'positive-container': '#DCFCE7',
+        'on-positive-container': '#15803D',
+        'neutral': '#6E6E73',
+        'neutral-container': '#F2F2F7',
+        'on-neutral-container': '#52525B',
+        'mixed': '#D97706',
+        'mixed-container': '#FEF3C7',
+        'on-mixed-container': '#92400E',
+        'negative': '#DC2626',
+        'negative-container': '#FEE2E2',
+        'on-negative-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'page-x': '16px',
+        'card-pad': '16px',
+        'section-gap': '16px',
+        'tap-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@600..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 600; }
+    .squircle { corner-shape: squircle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-md mx-auto w-full min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-x pt-xl pb-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <span class="w-10 h-10 rounded-md squircle bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+          <span class="material-symbols-rounded text-headline-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+        </span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Story Studio</h1>
+      </div>
+      <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-positive-container text-on-positive-container">
+        <span class="material-symbols-rounded text-label-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Privacy safe</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-page-x pb-xl flex flex-col gap-section-gap">
+      <!-- Aspect Ratio Selector with Visual Frame Diagrams -->
+      <div role="tablist" aria-label="Story format" class="bg-neutral-container/80 backdrop-blur-md p-xs rounded-full border border-divider grid grid-cols-3 gap-xs">
+        <button role="tab" data-ratio="aspect-[9/16]" aria-selected="true" class="ratio-tab min-h-tap-min rounded-full bg-surface-container border border-divider shadow-sm text-on-surface font-label text-label-md inline-flex items-center justify-center gap-xs">
+          <span class="w-2.5 h-4 rounded-sm border-2 border-current inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md">9:16</span>
+        </button>
+        <button role="tab" data-ratio="aspect-[4/5]" aria-selected="false" class="ratio-tab min-h-tap-min rounded-full text-on-surface-variant font-label text-label-md inline-flex items-center justify-center gap-xs">
+          <span class="w-3 h-3.5 rounded-sm border-2 border-current inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md">4:5</span>
+        </button>
+        <button role="tab" data-ratio="aspect-square" aria-selected="false" class="ratio-tab min-h-tap-min rounded-full text-on-surface-variant font-label text-label-md inline-flex items-center justify-center gap-xs">
+          <span class="w-3.5 h-3.5 rounded-sm border-2 border-current inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="label-md">1:1</span>
+        </button>
+      </div>
+
+      <!-- Squircle Story Canvas Preview -->
+      <section class="flex justify-center" aria-label="Story preview">
+        <div id="story-canvas" class="w-72 aspect-[9/16] rounded-xl squircle bg-surface-container border border-divider shadow-sm p-2xl flex flex-col justify-between transition-colors duration-tap-feedback">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="w-9 h-9 rounded-sm squircle bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary inline-flex items-center justify-center font-display text-label-md shadow-sm">
+                <span class="material-symbols-rounded text-title-md" aria-hidden="true">bakery_dining</span>
+              </span>
+              <span id="canvas-shop" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Hearth &amp; Crumb</span>
+            </div>
+            <span id="canvas-tag" data-design-text-token="label-sm" class="font-label text-label-sm px-md py-xs rounded-full bg-primary-container text-on-primary-container">Review of the Day</span>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <span id="canvas-stars" data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">★★★★★</span>
+            <blockquote id="canvas-quote" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-pretty">
+              “Best cardamom bun in the neighborhood. Worth the morning walk!”
+            </blockquote>
+            <span id="canvas-author" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">— Maya K.</span>
+          </div>
+
+          <div class="pt-md border-t border-divider flex items-center justify-between">
+            <span id="canvas-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Made with SaySo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Google Review</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 Template Pills -->
+      <section class="flex flex-wrap gap-sm" aria-label="Templates">
+        <button type="button" data-tpl="day" class="tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Of the Day</span>
+        </button>
+        <button type="button" data-tpl="month" class="tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Of the Month</span>
+        </button>
+        <button type="button" data-tpl="recap" class="tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Dark Recap</span>
+        </button>
+        <button type="button" data-tpl="milestone" class="tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+          <span data-design-text-token="label-md" class="font-label text-label-md">5★ Milestone</span>
+        </button>
+        <button type="button" data-tpl="thanks" class="tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Thank You</span>
+        </button>
+      </section>
+
+      <!-- Beveled Pill Export Buttons -->
+      <section class="grid grid-cols-2 gap-md pt-xs">
+        <button type="button" class="min-h-tap-min inline-flex items-center justify-center gap-sm px-lg py-md rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80 hover:bg-surface-container transition-colors duration-tap-feedback">
+          <span class="material-symbols-rounded text-title-md" aria-hidden="true">download</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save PNG</span>
+        </button>
+        <button type="button" class="min-h-tap-min inline-flex items-center justify-center gap-sm px-lg py-md rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25 hover:opacity-95 transition-opacity duration-tap-feedback">
+          <span class="material-symbols-rounded text-title-md" aria-hidden="true">ios_share</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Share</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Floating Glass UI Pill 4-Tab Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="sticky bottom-md z-20 mx-page-x mb-md rounded-full bg-surface-container/95 backdrop-blur-xl border border-divider shadow-lg ring-1 ring-inset ring-white px-sm py-xs grid grid-cols-4 gap-xs">
+      <a href="../home/Home.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../reviews/Reviews.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">reviews</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reviews</span>
+      </a>
+      <a href="../create/Create.html" aria-current="page" class="min-h-tap-min rounded-full bg-primary-container/80 flex flex-col items-center justify-center gap-xs text-on-primary-container">
+        <span class="material-symbols-rounded text-title-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Create</span>
+      </a>
+      <a href="../profile/Profile.html" class="min-h-tap-min rounded-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">storefront</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('story-canvas');
+    const tag = document.getElementById('canvas-tag');
+    const quote = document.getElementById('canvas-quote');
+    const author = document.getElementById('canvas-author');
+    const shop = document.getElementById('canvas-shop');
+    const badge = document.getElementById('canvas-badge');
+
+    const ratioTabs = document.querySelectorAll('.ratio-tab');
+    let currentRatio = 'aspect-[9/16]';
+    ratioTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        ratioTabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'ratio-tab min-h-tap-min rounded-full bg-surface-container border border-divider shadow-sm text-on-surface font-label text-label-md inline-flex items-center justify-center gap-xs'
+            : 'ratio-tab min-h-tap-min rounded-full text-on-surface-variant font-label text-label-md inline-flex items-center justify-center gap-xs';
+        });
+        canvas.classList.remove(currentRatio);
+        currentRatio = tab.dataset.ratio;
+        canvas.classList.add(currentRatio);
+      });
+    });
+
+    const templates = {
+      day: { tag: 'Review of the Day', quote: '“Best cardamom bun in the neighborhood. Worth the morning walk!”', author: '— Maya K.', dark: false },
+      month: { tag: 'Review of the Month', quote: '“Warm croissants straight from the oven and zero attitude.”', author: '— Samir P.', dark: false },
+      recap: { tag: 'Monthly Recap', quote: '4.8 ★ across 142 Google reviews this month. Thank you!', author: '— Hearth & Crumb', dark: true },
+      milestone: { tag: '5★ Milestone', quote: '100+ five-star mornings shared with our neighborhood.', author: '— Google Milestone', dark: false },
+      thanks: { tag: 'Thank You', quote: '“Friendly staff who remembered my order on day two.”', author: '— Elena T.', dark: false }
+    };
+
+    const tplBtns = document.querySelectorAll('.tpl-btn');
+    tplBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = templates[btn.dataset.tpl];
+        tplBtns.forEach((b) => {
+          b.className = b === btn
+            ? 'tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25'
+            : 'tpl-btn min-h-tap-min px-lg py-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80';
+        });
+        tag.textContent = t.tag;
+        quote.textContent = t.quote;
+        author.textContent = t.author;
+        if (t.dark) {
+          canvas.classList.replace('bg-surface-container', 'bg-dark-recap');
+          quote.classList.replace('text-on-surface', 'text-on-dark-recap');
+          shop.classList.replace('text-on-surface', 'text-on-dark-recap');
+          author.classList.replace('text-on-surface-variant', 'text-on-dark-recap');
+          badge.classList.replace('text-on-surface-variant', 'text-on-dark-recap');
+        } else {
+          canvas.classList.replace('bg-dark-recap', 'bg-surface-container');
+          quote.classList.replace('text-on-dark-recap', 'text-on-surface');
+          shop.classList.replace('text-on-dark-recap', 'text-on-surface');
+          author.classList.replace('text-on-dark-recap', 'text-on-surface-variant');
+          badge.classList.replace('text-on-dark-recap', 'text-on-surface-variant');
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

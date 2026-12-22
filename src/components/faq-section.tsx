@@ -1,0 +1,142 @@
+import { memo, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+const FAQS: FaqItem[] = [
+  {
+    id: "oauth",
+    question: "Do I need to connect my Google login?",
+    answer:
+      "No. Just search your shop’s public Google listing once to lock the exact branch and preview your review pulse—zero risky day-one Google permissions or OAuth hurdles.",
+  },
+  {
+    id: "sentiment",
+    question: "How does SaySo understand my reviews?",
+    answer:
+      "SaySo reads your verified Google reviews in batches to group real praise, mixed feedback, and recurring fixes. Every rating, count, and percentage is calculated directly from your review rows—never guessed.",
+  },
+  {
+    id: "privacy",
+    question: "How do you protect customer and clinic privacy?",
+    answer:
+      "Story cards show first name + last initial only by default. For clinics and wellness studios, sensitive medical or personal health details are scrubbed automatically before display or export, and you can delete your shop data anytime.",
+  },
+  {
+    id: "low-volume",
+    question: "What if my shop is new and has few reviews?",
+    answer:
+      "SaySo uses honest low-volume mode: shops wait until 10 verified Google reviews before summarizing theme percentages, so you never get misleading trends from a handful of posts.",
+  },
+  {
+    id: "autopost",
+    question: "Does SaySo post to Instagram automatically?",
+    answer:
+      "Never. Nothing posts or exports without your approval. When you find a review worth sharing, tap Share on your phone or save a crisp PNG for Instagram Stories and WhatsApp.",
+  },
+  {
+    id: "pwa",
+    question: "Do I need to download an app?",
+    answer:
+      "No App Store download needed. SaySo runs right in your phone or desktop browser, so owners can open a link and see insights in under a minute.",
+  },
+];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+export const FaqSection = memo(function FaqSection() {
+  const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
+
+  return (
+    <section id="faq" className="py-[clamp(70px,8.5vw,122px)]">
+      <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
+        <div className="grid grid-cols-1 items-start gap-[clamp(32px,6vw,72px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+          {/* Left Sticky Minimal Heading */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65, ease: EASE }}
+            className="flex flex-col gap-4 lg:sticky lg:top-28"
+          >
+            <h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
+              Questions, answered.
+            </h2>
+            <p className="max-w-[38ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.52] text-pretty text-ink-secondary">
+              Everything local business owners ask before trying SaySo.
+            </p>
+          </motion.div>
+
+          {/* Right Frosted Glass Accordion */}
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: EASE }}
+            className="flex flex-col gap-3"
+          >
+            {FAQS.map((item) => {
+              const isOpen = openId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "overflow-hidden rounded-[26px] transition-all duration-200",
+                    isOpen ? "glass-strong" : "glass hover:bg-white/95",
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${item.id}`}
+                    onClick={() => setOpenId(isOpen ? null : item.id)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left"
+                  >
+                    <span className="text-[16.5px] leading-[1.35] font-semibold tracking-[-0.018em] text-ink">
+                      {item.question}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-200",
+                        isOpen
+                          ? "rotate-45 bg-brand text-white"
+                          : "bg-black/[0.05] text-ink-secondary",
+                      )}
+                    >
+                      <Plus className="h-4 w-4" strokeWidth={2.4} />
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={`faq-panel-${item.id}`}
+                        role="region"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: EASE }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-6 pb-5 text-[15px] leading-[1.58] text-ink-secondary">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+});

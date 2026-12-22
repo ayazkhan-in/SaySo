@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaySo — Confirm Shop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D92632',
+        'primary-depth': '#B81D27',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDECEC',
+        'on-primary-container': '#A61B24',
+        'surface': '#F6F6F8',
+        'on-surface': '#111113',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#111113',
+        'on-surface-variant': '#6E6E73',
+        'divider': '#E5E5EA',
+        'dark-recap': '#111113',
+        'on-dark-recap': '#FFFFFF',
+        'positive': '#16A34A',
+        'positive-container': '#DCFCE7',
+        'on-positive-container': '#15803D',
+        'neutral': '#6E6E73',
+        'neutral-container': '#F2F2F7',
+        'on-neutral-container': '#52525B',
+        'mixed': '#D97706',
+        'mixed-container': '#FEF3C7',
+        'on-mixed-container': '#92400E',
+        'negative': '#DC2626',
+        'negative-container': '#FEE2E2',
+        'on-negative-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'page-x': '16px',
+        'card-pad': '16px',
+        'section-gap': '16px',
+        'tap-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@600..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 600; }
+    .squircle { corner-shape: squircle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-md mx-auto w-full min-h-[884px] flex flex-col px-page-x py-xl gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <a href="../onboarding-search/OnboardingSearch.html" aria-label="Back to search" class="min-h-tap-min min-w-tap-min inline-flex items-center justify-center rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Step 2 of 3</span>
+      <a href="../onboarding-sync-gate/OnboardingSyncGate.html" class="min-h-tap-min inline-flex items-center px-md text-on-surface-variant hover:text-on-surface">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Skip</span>
+      </a>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-lg">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Confirm your listing</h1>
+
+      <article class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="w-12 h-12 rounded-md squircle bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary inline-flex items-center justify-center shadow-sm ring-1 ring-inset ring-white/25" aria-hidden="true">
+              <span class="material-symbols-rounded text-headline-md">bakery_dining</span>
+            </span>
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Hearth &amp; Crumb Bakery</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">412 Maple St, Portland, OR</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-positive-container text-on-positive-container font-label text-label-sm">
+            <span class="material-symbols-rounded text-label-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+            <span>Verified</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md pt-md border-t border-divider">
+          <div class="bg-surface rounded-md squircle p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rating</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">4.8 ★</span>
+          </div>
+          <div class="bg-surface rounded-md squircle p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Reviews</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">142</span>
+          </div>
+        </div>
+      </article>
+
+      <section class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-rounded text-primary text-title-md" aria-hidden="true">palette</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Brand Kit</h2>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Optional</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-md pt-sm border-t border-divider">
+          <div class="flex items-center gap-md">
+            <span class="w-11 h-11 rounded-md squircle bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-md">H&amp;C</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Shop logo</span>
+          </div>
+          <button type="button" class="min-h-tap-min inline-flex items-center gap-xs px-lg rounded-full bg-gradient-to-b from-surface-container to-surface border border-divider text-on-surface shadow-sm">
+            <span class="material-symbols-rounded text-title-md" aria-hidden="true">upload</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Upload</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-md pt-sm border-t border-divider">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Story accent</span>
+          <div class="flex items-center gap-sm" role="radiogroup" aria-label="Story accent color">
+            <button type="button" aria-checked="true" role="radio" class="w-8 h-8 rounded-full bg-primary ring-2 ring-offset-2 ring-primary" aria-label="Crimson Red"></button>
+            <button type="button" aria-checked="false" role="radio" class="w-8 h-8 rounded-full bg-dark-recap border border-divider" aria-label="Charcoal"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-md pt-sm">
+      <a href="../onboarding-sync-gate/OnboardingSyncGate.html" class="w-full min-h-tap-min inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25 hover:opacity-95 transition-opacity duration-tap-feedback">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirm &amp; preview</span>
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+      <a href="../onboarding-sync-gate/OnboardingSyncGate.html" class="w-full min-h-tap-min inline-flex items-center justify-center px-2xl py-md rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80 hover:bg-surface-container transition-colors duration-tap-feedback">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Skip Brand Kit</span>
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>

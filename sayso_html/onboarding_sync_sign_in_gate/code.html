@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaySo — Preview &amp; Sign In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D92632',
+        'primary-depth': '#B81D27',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FDECEC',
+        'on-primary-container': '#A61B24',
+        'surface': '#F6F6F8',
+        'on-surface': '#111113',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#111113',
+        'on-surface-variant': '#6E6E73',
+        'divider': '#E5E5EA',
+        'dark-recap': '#111113',
+        'on-dark-recap': '#FFFFFF',
+        'positive': '#16A34A',
+        'positive-container': '#DCFCE7',
+        'on-positive-container': '#15803D',
+        'neutral': '#6E6E73',
+        'neutral-container': '#F2F2F7',
+        'on-neutral-container': '#52525B',
+        'mixed': '#D97706',
+        'mixed-container': '#FEF3C7',
+        'on-mixed-container': '#92400E',
+        'negative': '#DC2626',
+        'negative-container': '#FEE2E2',
+        'on-negative-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '26px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'page-x': '16px',
+        'card-pad': '16px',
+        'section-gap': '16px',
+        'tap-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@600..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 600; }
+    .squircle { corner-shape: squircle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="max-w-md mx-auto w-full min-h-[884px] flex flex-col px-page-x py-xl gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <a href="../onboarding-confirm/OnboardingConfirm.html" aria-label="Back" class="min-h-tap-min min-w-tap-min inline-flex items-center justify-center rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Step 3 of 3</span>
+      <span class="w-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-lg">
+      <!-- 2-Col Squircle Metric Preview -->
+      <section class="grid grid-cols-2 gap-md">
+        <div class="bg-surface-container/90 backdrop-blur-md rounded-lg squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-card-pad flex flex-col gap-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Google Rating</span>
+            <span class="material-symbols-rounded text-primary text-title-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+          </div>
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">4.8 ★</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-positive-container">↑ 0.2</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container/90 backdrop-blur-md rounded-lg squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-card-pad flex flex-col gap-sm">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Total Reviews</span>
+            <span class="material-symbols-rounded text-primary text-title-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">reviews</span>
+          </div>
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">142</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-positive-container">↑ 83%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Sync Checklist Card -->
+      <section class="bg-surface-container/90 backdrop-blur-md rounded-xl squircle border border-divider shadow-sm ring-1 ring-inset ring-white/80 p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ready for Hearth &amp; Crumb</span>
+          <span class="px-md py-xs rounded-full bg-positive-container text-on-positive-container font-label text-label-sm">Synced</span>
+        </div>
+        <div class="flex items-center gap-md pt-sm border-t border-divider">
+          <span class="material-symbols-rounded text-on-positive-container text-headline-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">142 Google reviews synced</span>
+        </div>
+        <div class="flex items-center gap-md pt-sm border-t border-divider">
+          <span class="material-symbols-rounded text-on-positive-container text-headline-md" style="font-variation-settings: &#39;wght&#39; 600, &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Themes &amp; 5 Story templates ready</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-md pt-sm">
+      <a href="../home/Home.html" class="w-full min-h-tap-min inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-gradient-to-b from-primary to-primary-depth border border-primary-depth text-on-primary shadow-sm ring-1 ring-inset ring-white/25 hover:opacity-95 transition-opacity duration-tap-feedback">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"></path>
+        </svg>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue with Google</span>
+      </a>
+      <a href="../home/Home.html" class="w-full min-h-tap-min inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-surface-container/90 backdrop-blur-md border border-divider text-on-surface shadow-sm ring-1 ring-inset ring-white/80 hover:bg-surface-container transition-colors duration-tap-feedback">
+        <span class="material-symbols-rounded text-title-md" aria-hidden="true">mail</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in with email</span>
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>

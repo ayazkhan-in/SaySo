@@ -37,7 +37,7 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
   };
 
   return (
-    <section id="find-shop" className="py-[clamp(70px,8.5vw,122px)]">
+    <section id="find-shop" className="scroll-mt-20 py-[clamp(48px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.98 }}

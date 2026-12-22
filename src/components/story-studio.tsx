@@ -106,7 +106,7 @@ export function StoryStudioSection({
   };
 
   return (
-    <section id="studio" className="py-[clamp(70px,8.5vw,122px)]">
+    <section id="studio" className="scroll-mt-20 py-[clamp(56px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1180px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -137,7 +137,7 @@ export function StoryStudioSection({
         >
           {/* Left: Rich Studio Stage with Layered Frosted Backdrop + Accent Glow */}
           <div
-            className="relative flex min-h-[500px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[26px] border border-black/[0.04] px-5 py-6"
+            className="relative flex min-h-[420px] flex-col items-center justify-between gap-4 overflow-hidden rounded-[26px] border border-black/[0.04] px-4 py-5 sm:min-h-[500px] sm:gap-5 sm:px-5 sm:py-6"
             style={{
               background:
                 "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.95) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.5) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",
@@ -188,10 +188,10 @@ export function StoryStudioSection({
             <div className="relative z-10 flex w-full flex-1 items-center justify-center py-2">
               <div
                 className={cn(
-                  "relative flex flex-col justify-between rounded-[28px] border p-6 shadow-[0_34px_70px_-20px_rgba(17,17,19,0.28),0_10px_24px_-12px_rgba(17,17,19,0.1)] transition-all duration-300",
-                  ratio === "9:16" && "aspect-[9/16] w-[min(100%,266px)]",
-                  ratio === "4:5" && "aspect-[4/5] w-[min(100%,312px)]",
-                  ratio === "1:1" && "aspect-square w-[min(100%,316px)]",
+                  "relative flex flex-col justify-between rounded-[28px] border p-5 shadow-[0_34px_70px_-20px_rgba(17,17,19,0.28),0_10px_24px_-12px_rgba(17,17,19,0.1)] transition-all duration-300 sm:p-6",
+                  ratio === "9:16" && "aspect-[9/16] w-[min(100%,240px)] sm:w-[min(100%,266px)]",
+                  ratio === "4:5" && "aspect-[4/5] w-[min(100%,284px)] sm:w-[min(100%,312px)]",
+                  ratio === "1:1" && "aspect-square w-[min(100%,288px)] sm:w-[min(100%,316px)]",
                   isDark
                     ? "border-white/14 bg-ink text-white"
                     : "border-white bg-white text-ink",
@@ -271,7 +271,7 @@ export function StoryStudioSection({
           <div className="flex flex-col justify-center gap-6 px-[clamp(16px,3vw,36px)] py-7">
             <div className="flex flex-col gap-2.5">
               <span className="text-[13px] font-semibold text-ink-muted">Preview shop</span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="no-scrollbar scroll-fade-right flex flex-nowrap gap-1.5 overflow-x-auto pr-6 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pr-0">
                 {VERTICAL_LIST.map((v) => {
                   const active = v.key === activeVertical;
                   return (
@@ -280,7 +280,7 @@ export function StoryStudioSection({
                       type="button"
                       onClick={() => onSelectVertical(v.key)}
                       className={cn(
-                        "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-all",
+                        "inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-all",
                         active
                           ? "bg-ink text-white"
                           : "border border-black/[0.08] bg-white/80 text-ink-secondary hover:bg-white",
@@ -296,7 +296,7 @@ export function StoryStudioSection({
 
             <div className="flex flex-col gap-2.5">
               <span className="text-[13px] font-semibold text-ink-muted">Template</span>
-              <div role="group" aria-label="Story templates" className="flex flex-wrap gap-2">
+              <div role="group" aria-label="Story templates" className="no-scrollbar scroll-fade-right flex flex-nowrap gap-2 overflow-x-auto pr-6 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pr-0">
                 {STORY_TEMPLATE_LIST.map((tpl) => {
                   const active = tplKey === tpl.key;
                   return (
@@ -314,7 +314,7 @@ export function StoryStudioSection({
                           : undefined
                       }
                       className={cn(
-                        "min-h-[42px] cursor-pointer rounded-full px-4 text-[13.5px] font-semibold transition-all duration-150",
+                        "min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 text-[13.5px] font-semibold whitespace-nowrap transition-all duration-150",
                         active
                           ? "border text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_22px_-10px_rgba(17,17,19,0.38)]"
                           : "border border-black/[0.08] bg-white/88 text-ink shadow-[inset_0_1px_0_#fff] hover:-translate-y-0.5 hover:bg-white",

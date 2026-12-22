@@ -10,7 +10,6 @@ import { BusinessesSection } from "@/components/businesses-section";
 import { FaqSection } from "@/components/faq-section";
 import { ShopLookupCta } from "@/components/shop-lookup-cta";
 import { PreviewModal } from "@/components/preview-modal";
-import { MobileDock } from "@/components/mobile-dock";
 import { Footer } from "@/components/footer";
 import { VERTICALS, type ShopListing, type VerticalKey } from "@/lib/sayso-data";
 
@@ -101,7 +100,6 @@ export function App() {
       </main>
 
       <Footer />
-      <MobileDock />
 
       <PreviewModal
         listing={modalListing}
@@ -118,7 +116,7 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-[92px] left-1/2 z-[90] -translate-x-1/2 rounded-full bg-ink/92 px-5 py-3 text-[14px] font-semibold whitespace-nowrap text-white shadow-[0_18px_40px_-12px_rgba(17,17,19,0.45)] backdrop-blur-xl md:bottom-7"
+            className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-ink/92 px-5 py-3 text-[14px] font-semibold whitespace-nowrap text-white shadow-[0_18px_40px_-12px_rgba(17,17,19,0.45)] backdrop-blur-xl md:bottom-7"
           >
             {toast}
           </motion.div>

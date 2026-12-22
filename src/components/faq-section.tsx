@@ -54,7 +54,7 @@ export const FaqSection = memo(function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
 
   return (
-    <section id="faq" className="py-[clamp(70px,8.5vw,122px)]">
+    <section id="faq" className="scroll-mt-20 py-[clamp(52px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <div className="grid grid-cols-1 items-start gap-[clamp(32px,6vw,72px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left Sticky Minimal Heading */}

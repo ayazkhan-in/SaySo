@@ -179,7 +179,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
   return (
     <section
       id="sentiment"
-      className="relative overflow-x-clip py-[clamp(76px,10vw,140px)]"
+      className="relative scroll-mt-20 overflow-x-clip py-[clamp(56px,10vw,140px)]"
     >
       {/* Dynamic soft mood light behind the floating glass deck (no GPU blur pass) */}
       <div
@@ -228,12 +228,12 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           </div>
         </motion.div>
 
-        {/* Minimal Puffy Glass Mood Switcher — dead center */}
-        <div className="mt-8 flex justify-center">
+        {/* Minimal Puffy Glass Mood Switcher — unbroken single-row pill slider */}
+        <div className="mt-7 flex justify-center sm:mt-8">
           <div
             role="tablist"
             aria-label="Filter sentiment lens"
-            className="glass-pill inline-flex flex-wrap justify-center gap-1.5 rounded-full p-1.5"
+            className="glass-pill grid w-full max-w-[420px] grid-cols-3 gap-1 rounded-full p-1 sm:inline-flex sm:w-auto sm:max-w-none sm:gap-1.5 sm:p-1.5"
           >
             {MOOD_LIST.map((m) => {
               const selected = m.key === moodKey;
@@ -245,7 +245,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                   aria-selected={selected}
                   onClick={() => handleMoodChange(m.key)}
                   className={cn(
-                    "relative inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-colors duration-200",
+                    "relative inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full px-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-200 sm:px-5 sm:text-[14px]",
                     selected ? "text-white" : "text-ink-secondary hover:text-ink",
                   )}
                 >
@@ -257,15 +257,15 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                       className="absolute inset-0 rounded-full shadow-[inset_0_2px_1px_rgba(255,255,255,0.38),inset_0_-2px_3px_rgba(0,0,0,0.18),0_10px_20px_-8px_rgba(17,17,19,0.38)]"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-2">
+                  <span className="relative z-10 inline-flex items-center gap-1 sm:gap-2">
                     {!selected && (
                       <span
                         style={{ backgroundColor: m.accent }}
-                        className="h-2 w-2 rounded-full"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2"
                       />
                     )}
                     <span>{m.label}</span>
-                    <span className={cn("tabular text-[12.5px]", selected ? "text-white/85" : "text-ink-muted")}>
+                    <span className={cn("tabular hidden text-[12px] min-[400px]:inline sm:text-[12.5px]", selected ? "text-white/85" : "text-ink-muted")}>
                       {m.pct}
                     </span>
                   </span>
@@ -275,8 +275,8 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           </div>
         </div>
 
-        {/* Floating Frosted Glass Review Deck — Tactile & Spacious */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:mt-12 md:grid-cols-3 md:items-stretch md:gap-6">
+        {/* Floating Frosted Glass Review Deck — horizontal snap carousel on phone, fanned deck on md+ */}
+        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:items-stretch md:gap-6 md:overflow-visible md:px-0 md:pt-0 md:pb-0">
           <AnimatePresence mode="popLayout">
             {mood.cards.map((card, idx) => {
               const focused = activeCardIdx === idx;
@@ -285,15 +285,9 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                   key={`${mood.key}-${card.id}`}
                   type="button"
                   onClick={() => setActiveCardIdx(idx)}
-                  initial={{ opacity: 0, y: 26, scale: 0.94, rotate: card.rotate }}
-                  animate={{
-                    opacity: focused ? 1 : 0.88,
-                    y: focused ? -6 : card.yOffset,
-                    scale: focused ? 1.03 : 0.985,
-                    rotate: focused ? 0 : card.rotate,
-                  }}
-                  exit={{ opacity: 0, y: -16, scale: 0.94 }}
-                  whileHover={{ y: -8, scale: 1.02, rotate: 0 }}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
                   transition={{
                     type: "spring",
                     stiffness: 260,
@@ -301,8 +295,11 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                     delay: idx * 0.04,
                   }}
                   className={cn(
-                    "group flex min-h-[248px] cursor-pointer flex-col justify-between rounded-[32px] p-7 text-left transition-shadow duration-300",
-                    focused ? "glass-strong z-10" : "glass",
+                    "group flex min-h-[228px] w-[84vw] max-w-[330px] shrink-0 snap-center cursor-pointer flex-col justify-between rounded-[28px] p-6 text-left transition-all duration-300 md:min-h-[248px] md:w-auto md:max-w-none md:rounded-[32px] md:p-7 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:rotate-0",
+                    focused ? "glass-strong z-10 md:-translate-y-1.5 md:scale-[1.03]" : "glass md:opacity-90",
+                    idx === 0 && !focused && "md:translate-y-4 md:-rotate-[3deg]",
+                    idx === 2 && !focused && "md:translate-y-4 md:rotate-[3deg]",
+                    focused && "md:rotate-0",
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -318,7 +315,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                   </div>
 
                   <div className="my-5 flex flex-col gap-2.5">
-                    <p className="text-[clamp(1.22rem,2vw,1.45rem)] leading-[1.24] font-bold tracking-[-0.025em] text-pretty text-ink">
+                    <p className="text-[clamp(1.18rem,2vw,1.45rem)] leading-[1.24] font-bold tracking-[-0.025em] text-pretty text-ink">
                       {card.phrase}
                     </p>
                     <p className="text-[14.5px] leading-[1.48] text-ink-secondary">{card.rest}</p>
@@ -335,7 +332,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
         </div>
 
         {/* Single Tactile Sentiment Spectrum Bar */}
-        <div className="mt-12 flex flex-col gap-3 md:mt-14">
+        <div className="mt-8 flex flex-col gap-3 md:mt-14">
           <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/75 p-0.5 shadow-[inset_0_1px_2px_rgba(17,17,19,0.08)] backdrop-blur-xl">
             {SEGMENTS.map((seg) => {
               const active = seg.key === moodKey;

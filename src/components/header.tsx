@@ -23,15 +23,15 @@ export const Header = memo(function Header() {
       <nav
         aria-label="Main navigation"
         className={cn(
-          "pointer-events-auto mx-auto flex min-h-[58px] max-w-[1160px] items-center justify-between gap-4 rounded-full border border-white/95 py-[7px] pr-[9px] pl-3.5 transition-all duration-200",
+          "pointer-events-auto mx-auto flex min-h-[54px] max-w-[1160px] items-center justify-between gap-3 rounded-full border border-white/95 py-1.5 pr-2 pl-3 transition-all duration-200 md:min-h-[58px] md:gap-4 md:py-[7px] md:pr-[9px] md:pl-3.5",
           scrolled ? "glass-strong" : "glass",
         )}
       >
         <a
           href="#top"
-          className="inline-flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.03em] text-ink"
+          className="inline-flex shrink-0 items-center gap-2 text-[17px] font-bold tracking-[-0.03em] text-ink md:gap-2.5 md:text-[18px]"
         >
-          <img src="/sayso-logo.svg" alt="" width={34} height={30} className="h-[30px] w-[34px]" />
+          <img src="/sayso-logo.svg" alt="" width={34} height={30} className="h-[27px] w-[30px] md:h-[30px] md:w-[34px]" />
           <span>SaySo</span>
         </a>
 
@@ -49,7 +49,7 @@ export const Header = memo(function Header() {
 
         <a
           href="#find-shop"
-          className="btn-bevel-primary inline-flex min-h-[40px] items-center justify-center rounded-full px-[18px] text-[14px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965]"
+          className="btn-bevel-primary inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] md:min-h-[40px] md:px-[18px] md:text-[14px]"
         >
           Find your shop
         </a>

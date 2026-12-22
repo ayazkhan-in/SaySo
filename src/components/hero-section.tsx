@@ -84,32 +84,32 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-1 flex w-full flex-wrap justify-center gap-3 sm:w-auto lg:justify-start"
+              className="mt-1 flex w-full max-w-[360px] flex-col gap-2.5 sm:max-w-none sm:w-auto sm:flex-row sm:gap-3 lg:justify-start"
             >
               <a
                 href="#sentiment"
-                className="btn-bevel-primary inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-full px-7 text-[16px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] sm:flex-none"
+                className="btn-bevel-primary inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-7 text-[15.5px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] sm:min-h-[54px] sm:w-auto sm:text-[16px]"
               >
                 <Sparkles className="h-[18px] w-[18px]" />
                 <span>Explore sentiment</span>
               </a>
               <a
                 href="#find-shop"
-                className="btn-bevel-glass inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-full px-7 text-[16px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] sm:flex-none"
+                className="btn-bevel-glass inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-7 text-[15.5px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] sm:min-h-[54px] sm:w-auto sm:text-[16px]"
               >
                 <Search className="h-[18px] w-[18px]" />
                 <span>Find your shop</span>
               </a>
             </motion.div>
 
-            {/* Interactive Business Vertical Switcher — puffy 3D glass pill bar */}
+            {/* Interactive Business Vertical Switcher — all 5 fit cleanly in one row on mobile */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               role="group"
               aria-label="Preview by business type"
-              className="glass-pill mt-2 flex flex-wrap justify-center gap-1.5 rounded-[28px] p-1.5 lg:justify-start"
+              className="glass-pill no-scrollbar mt-1 flex w-full max-w-full flex-nowrap items-center justify-between gap-0.5 overflow-x-auto rounded-full p-1 sm:mt-2 sm:w-auto sm:justify-start sm:gap-1.5 sm:p-1.5"
             >
               {VERTICAL_LIST.map((item) => {
                 const active = item.key === activeVertical;
@@ -120,13 +120,15 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                     aria-pressed={active}
                     onClick={() => onSelectVertical(item.key)}
                     className={cn(
-                      "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold transition-all duration-200",
+                      "inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full px-2 text-[11.5px] font-semibold whitespace-nowrap transition-all duration-200 sm:min-h-[40px] sm:gap-1.5 sm:px-3.5 sm:text-[13.5px]",
                       active
                         ? "bg-white text-ink shadow-[0_3px_10px_-4px_rgba(17,17,19,0.16),0_0_0_1px_rgba(17,17,19,0.05)]"
                         : "text-ink-muted hover:bg-white/60 hover:text-ink",
                     )}
                   >
-                    {VERTICAL_ICONS[item.key]}
+                    <span className="hidden min-[360px]:inline-flex [&>svg]:h-[13px] [&>svg]:w-[13px] sm:[&>svg]:h-[15px] sm:[&>svg]:w-[15px]">
+                      {VERTICAL_ICONS[item.key]}
+                    </span>
                     <span>{item.label}</span>
                   </button>
                 );
@@ -151,9 +153,9 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               aria-label="Interactive preview of the SaySo mobile app"
-              className="phone-shell relative z-10 w-[min(86vw,324px,37svh)] min-w-[248px] rounded-[54px] p-[9px]"
+              className="phone-shell relative z-10 w-[min(90vw,344px)] min-w-[292px] rounded-[50px] p-[9px] sm:rounded-[54px] lg:w-[min(100%,352px)]"
             >
-              <div className="flex aspect-[393/852] w-full flex-col justify-between gap-2 overflow-hidden rounded-[45px] border border-black/[0.06] bg-[#f4f5f8] px-3 pt-3.5 pb-2.5">
+              <div className="flex min-h-[650px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[41px] border border-black/[0.06] bg-[#f4f5f8] px-3 pt-3.5 pb-2.5 sm:aspect-[393/852] sm:min-h-0 sm:rounded-[45px]">
                 {/* App Top Bar */}
                 <div className="flex items-center justify-between gap-2.5 px-0.5">
                   <div className="flex min-w-0 items-center gap-2.5">

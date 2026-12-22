@@ -132,7 +132,7 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
       id="walkthrough"
       ref={containerRef}
       aria-label="SaySo app walkthrough"
-      className="relative py-[clamp(56px,7vw,96px)] lg:h-[360vh] lg:py-0"
+      className="relative scroll-mt-20 py-[clamp(48px,7vw,96px)] lg:h-[360vh] lg:scroll-mt-0 lg:py-0"
     >
       <div className="relative mx-auto flex w-full max-w-[1160px] flex-col items-center justify-center px-[clamp(16px,4vw,32px)] lg:sticky lg:top-0 lg:h-[100svh] lg:pt-14">
         {/* Dynamic soft glow reacting to the active app screen (no GPU blur pass) */}
@@ -144,8 +144,8 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
           }}
         />
 
-        {/* Mobile/Tablet interactive pill selector */}
-        <div className="mb-8 flex flex-wrap justify-center gap-1.5 lg:hidden">
+        {/* Mobile/Tablet single-row segmented pill selector */}
+        <div className="glass-pill mb-7 grid w-full max-w-[400px] grid-cols-4 gap-1 rounded-full p-1 lg:hidden">
           {STEPS.map((s, idx) => {
             const active = idx === activeIndex;
             return (
@@ -154,13 +154,12 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
                 type="button"
                 onClick={() => jumpToStep(idx)}
                 className={cn(
-                  "min-h-[38px] cursor-pointer rounded-full px-3.5 text-[13px] font-semibold transition-all",
+                  "flex min-h-[38px] cursor-pointer items-center justify-center rounded-full px-1.5 text-[12px] font-semibold whitespace-nowrap transition-all sm:text-[13px]",
                   active
                     ? "bg-ink text-white shadow-sm"
-                    : "border border-black/[0.08] bg-white/75 text-ink-muted",
+                    : "text-ink-muted hover:text-ink",
                 )}
               >
-                <span className="tabular mr-1.5 opacity-65">{s.index}</span>
                 {s.label}
               </button>
             );
@@ -197,10 +196,10 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
             </AnimatePresence>
           </div>
 
-          {/* Center Column: Sheer Frosted iPhone 16 Pro Frame — fluid for ALL viewport heights & widths */}
+          {/* Center Column: Sheer Frosted iPhone 16 Pro Frame — proud full size on phone, viewport-fitted on lg sticky */}
           <div className="order-1 flex flex-col items-center lg:order-2">
-            <div className="phone-shell relative w-[min(82vw,312px,35svh)] min-w-[244px] rounded-[54px] p-[9px]">
-              <div className="relative aspect-[393/852] w-full overflow-hidden rounded-[45px] border border-black/[0.06] bg-[#f4f5f8]">
+            <div className="phone-shell relative w-[min(90vw,340px)] min-w-[290px] rounded-[50px] p-[9px] sm:w-[344px] sm:rounded-[54px] lg:w-[min(324px,36svh)]">
+              <div className="relative aspect-[393/852] w-full overflow-hidden rounded-[41px] border border-black/[0.06] bg-[#f4f5f8] sm:rounded-[45px]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`${step.id}-${activeVertical}`}

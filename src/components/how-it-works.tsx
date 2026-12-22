@@ -6,7 +6,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export const HowItWorksSection = memo(function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="py-[clamp(70px,8.5vw,122px)]">
+    <section id="how-it-works" className="py-[clamp(52px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

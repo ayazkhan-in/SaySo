@@ -225,7 +225,7 @@ export function StickerText({
         {children}
 
         {/* Placed stickers with 3D peel-away exit */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-visible sm:block">
           <AnimatePresence>
             {placed.map((s) => (
               <motion.button
@@ -293,8 +293,8 @@ export function StickerText({
         )}
       </div>
 
-      {/* Minimal sticker pickup tray */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Minimal sticker pickup tray — desktop only */}
+      <div className="hidden flex-wrap items-center gap-2 sm:flex">
         <span className="mr-1 text-[12px] font-semibold tracking-[0.01em] text-ink-muted">
           Stamp a sticker:
         </span>

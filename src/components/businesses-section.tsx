@@ -151,7 +151,7 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
               key={`${item.id}-${idx}`}
               type="button"
               onClick={() => onSelectVertical(item.vertical)}
-              className="glass group flex w-[290px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-[28px] p-2.5 text-left transition-all duration-250 ease-out hover:-translate-y-1.5 hover:bg-white/95 sm:w-[320px]"
+              className="glass group flex w-[264px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-[28px] p-2.5 text-left transition-all duration-250 ease-out hover:-translate-y-1.5 hover:bg-white/95 sm:w-[320px]"
             >
               {/* Framed crisp photo — concentric radius (28px - 10px = 18px), zero overlay text */}
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-black/[0.04]">

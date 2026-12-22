@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
+  Check,
   Coffee,
   Download,
   Dumbbell,
@@ -20,7 +21,15 @@ import {
   type StoryTemplateKey,
   type VerticalKey,
 } from "@/lib/sayso-data";
+import {
+  STORY_LAYOUT_LIST,
+  STORY_THEME_LIST,
+  STORY_THEMES,
+  type StoryLayout,
+  type StoryThemeKey,
+} from "@/lib/story-themes";
 import { renderStoryBlob } from "@/lib/story-canvas";
+import { StoryCardPreview } from "@/components/story-card-preview";
 import { StickerText } from "@/components/effects/sticker-text";
 import { cn } from "@/lib/utils";
 
@@ -31,11 +40,11 @@ const RATIOS: { key: StoryRatio; glyphClass: string }[] = [
 ];
 
 const SHOP_ICONS: Record<VerticalKey, ReactNode> = {
-  cafe: <Coffee className="h-4 w-4" />,
-  salon: <Scissors className="h-4 w-4" />,
-  clinic: <ShieldCheck className="h-4 w-4" />,
-  gym: <Dumbbell className="h-4 w-4" />,
-  retail: <ShoppingBag className="h-4 w-4" />,
+  cafe: <Coffee className="h-3.5 w-3.5" />,
+  salon: <Scissors className="h-3.5 w-3.5" />,
+  clinic: <ShieldCheck className="h-3.5 w-3.5" />,
+  gym: <Dumbbell className="h-3.5 w-3.5" />,
+  retail: <ShoppingBag className="h-3.5 w-3.5" />,
 };
 
 interface StoryStudioSectionProps {
@@ -51,18 +60,36 @@ export function StoryStudioSection({
 }: StoryStudioSectionProps) {
   const [ratio, setRatio] = useState<StoryRatio>("9:16");
   const [tplKey, setTplKey] = useState<StoryTemplateKey>("day");
+  const [themeKey, setThemeKey] = useState<StoryThemeKey>("aurora");
+  const [layoutOverride, setLayoutOverride] = useState<StoryLayout | null>(null);
   const [accentKey, setAccentKey] = useState<AccentKey>("crimson");
+  const [useAccentStars, setUseAccentStars] = useState(false);
 
   const vertical = VERTICALS[activeVertical];
   const tplMeta =
     STORY_TEMPLATE_LIST.find((t) => t.key === tplKey) ?? STORY_TEMPLATE_LIST[0]!;
+  const activeTheme = STORY_THEMES[themeKey] ?? STORY_THEMES.aurora;
+  const activeLayout = layoutOverride ?? activeTheme.defaultLayout;
   const accent = ACCENT_THEMES[accentKey];
-  const isDark = tplMeta.dark;
 
   const storyCopy = vertical.stories[tplKey];
   const quote = storyCopy.quote;
   const stars = tplKey === "recap" ? vertical.stories.recap.stars : "★★★★★";
   const author = "author" in storyCopy ? storyCopy.author : `— ${vertical.name}`;
+
+  const handleSelectTheme = (nextKey: StoryThemeKey) => {
+    setThemeKey(nextKey);
+    // Reset layout override so the theme's curated default shines immediately
+    setLayoutOverride(null);
+  };
+
+  const handleSelectTemplate = (nextTpl: StoryTemplateKey) => {
+    setTplKey(nextTpl);
+    if (nextTpl === "recap" && !activeTheme.isDarkBackdrop) {
+      setThemeKey("solar");
+      setLayoutOverride(null);
+    }
+  };
 
   const createStoryBlob = () =>
     renderStoryBlob({
@@ -72,8 +99,12 @@ export function StoryStudioSection({
       stars,
       quote,
       author,
-      dark: isDark,
+      dark: activeTheme.isDarkBackdrop,
       accent,
+      themeKey,
+      layout: activeLayout,
+      logoTone: "auto",
+      useAccentStars,
     });
 
   const handleDownload = async () => {
@@ -82,12 +113,12 @@ export function StoryStudioSection({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `sayso-${activeVertical}-${tplKey}-${ratio.replace(":", "x")}.png`;
+    link.download = `sayso-${activeVertical}-${themeKey}-${tplKey}-${ratio.replace(":", "x")}.png`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onToast("Story PNG saved");
+    onToast(`Saved ${activeTheme.label} Story PNG`);
   };
 
   const handleShare = async () => {
@@ -107,7 +138,7 @@ export function StoryStudioSection({
 
   return (
     <section id="studio" className="scroll-mt-20 py-[clamp(56px,8.5vw,122px)]">
-      <div className="mx-auto max-w-[1180px] px-[clamp(16px,4vw,32px)]">
+      <div className="mx-auto max-w-[1220px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -115,15 +146,15 @@ export function StoryStudioSection({
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
         >
-          <div className="flex max-w-[660px] flex-col gap-3">
+          <div className="flex max-w-[680px] flex-col gap-3">
             <StickerText>
               <h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
                 And when you spot a gem, share it in one tap.
               </h2>
             </StickerText>
-            <p className="max-w-[48ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.52] text-pretty text-ink-secondary">
-              Turn any standout review into a branded Story card—ready for Instagram, WhatsApp, or
-              PNG download.
+            <p className="max-w-[52ch] text-[clamp(1.06rem,1.45vw,1.22rem)] leading-[1.52] text-pretty text-ink-secondary">
+              Pick from 14 curated Story themes—aurora glass, film-grain gradients, and calm nature
+              backdrops—each stamped with your brand and the SaySo mark.
             </p>
           </div>
         </motion.div>
@@ -131,31 +162,32 @@ export function StoryStudioSection({
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.12 }}
           transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="glass mt-[clamp(28px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[36px] p-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
+          className="glass mt-[clamp(28px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[36px] p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
         >
-          {/* Left: Rich Studio Stage with Layered Frosted Backdrop + Accent Glow */}
+          {/* Left: Calm, Airy Live Story Preview Stage */}
           <div
-            className="relative flex min-h-[420px] flex-col items-center justify-between gap-4 overflow-hidden rounded-[26px] border border-black/[0.04] px-4 py-5 sm:min-h-[500px] sm:gap-5 sm:px-5 sm:py-6"
+            className="relative flex min-h-[540px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[26px] border border-black/[0.05] px-5 py-6 sm:min-h-[620px]"
             style={{
               background:
-                "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.95) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.5) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",
+                "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.96) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.52) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",
             }}
           >
+            {/* Dynamic ambient glow matching selected theme */}
             <div
               aria-hidden="true"
               style={{
-                background: `radial-gradient(circle, ${accent.main}33 0%, transparent 68%)`,
+                background: `radial-gradient(circle, ${activeTheme.stageGlow} 0%, transparent 68%)`,
               }}
-              className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500"
+              className="pointer-events-none absolute top-1/2 left-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500"
             />
 
             {/* Aspect Ratio Segmented Control */}
             <div
               role="tablist"
               aria-label="Story aspect ratio"
-              className="relative z-10 grid w-full max-w-[300px] grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-sm"
+              className="relative z-10 grid w-full max-w-[272px] shrink-0 grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-sm"
             >
               {RATIOS.map((r) => {
                 const selected = ratio === r.key;
@@ -167,7 +199,7 @@ export function StoryStudioSection({
                     aria-selected={selected}
                     onClick={() => setRatio(r.key)}
                     className={cn(
-                      "relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors duration-200",
+                      "relative inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold transition-colors duration-200",
                       selected ? "text-ink" : "text-ink-muted hover:text-ink",
                     )}
                   >
@@ -192,138 +224,170 @@ export function StoryStudioSection({
             </div>
 
             {/* Live Story Card Frame */}
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex w-full flex-1 items-center justify-center py-2"
+            <div className="relative z-10 flex w-full flex-1 items-center justify-center">
+              <StoryCardPreview
+                shopName={vertical.name}
+                shopIcon={SHOP_ICONS[activeVertical]}
+                ratio={ratio}
+                tag={tplMeta.tag}
+                stars={stars}
+                quote={quote}
+                author={author}
+                themeKey={themeKey}
+                layout={activeLayout}
+                logoTone="auto"
+                accentMain={accent.main}
+                accentDepth={accent.depth}
+                useAccentStars={useAccentStars}
+                animKey={`${activeVertical}-${tplKey}-${themeKey}-${activeLayout}`}
+              />
+            </div>
+
+            {/* Layout Switcher Pill */}
+            <div
+              role="group"
+              aria-label="Card layout"
+              className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_6px_18px_-10px_rgba(17,17,19,0.16)] backdrop-blur-sm"
             >
-              <div
-                className={cn(
-                  "relative flex flex-col justify-between rounded-[28px] border p-5 shadow-[0_34px_70px_-20px_rgba(17,17,19,0.28),0_10px_24px_-12px_rgba(17,17,19,0.1)] transition-all duration-300 sm:p-6",
-                  ratio === "9:16" && "aspect-[9/16] w-[min(100%,240px)] sm:w-[min(100%,266px)]",
-                  ratio === "4:5" && "aspect-[4/5] w-[min(100%,284px)] sm:w-[min(100%,312px)]",
-                  ratio === "1:1" && "aspect-square w-[min(100%,288px)] sm:w-[min(100%,316px)]",
-                  isDark
-                    ? "border-white/14 bg-ink text-white"
-                    : "border-white bg-white text-ink",
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      style={{
-                        background: `linear-gradient(180deg, ${accent.main} 0%, ${accent.depth} 100%)`,
-                      }}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
-                    >
-                      {SHOP_ICONS[activeVertical]}
-                    </span>
-                    <span className="text-[12.5px] leading-[1.18] font-semibold">
-                      {vertical.name}
-                    </span>
-                  </div>
-                  <span
-                    style={
-                      isDark
-                        ? { backgroundColor: "rgba(255,255,255,0.14)", color: "#FFFFFF" }
-                        : { backgroundColor: accent.tint, color: accent.ink }
-                    }
-                    className="shrink-0 rounded-full px-2 py-1 text-center text-[10px] leading-tight font-semibold"
+              {STORY_LAYOUT_LIST.map((item) => {
+                const selected = activeLayout === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setLayoutOverride(item.key)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all",
+                      selected
+                        ? "bg-ink text-white shadow-sm"
+                        : "text-ink-muted hover:text-ink",
+                    )}
                   >
-                    {tplMeta.label}
-                  </span>
-                </div>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${activeVertical}-${tplKey}`}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex flex-col gap-3"
-                  >
-                    <div
-                      style={{ color: accent.main }}
-                      className="text-[17px] leading-none tracking-[2px]"
-                    >
-                      {stars}
-                    </div>
-                    <blockquote className="text-[clamp(1.12rem,2vw,1.32rem)] leading-[1.28] font-bold tracking-[-0.025em] text-pretty">
-                      {quote}
-                    </blockquote>
-                    <span
-                      className={cn(
-                        "text-[13px] font-medium",
-                        isDark ? "text-white/70" : "text-ink-muted",
-                      )}
-                    >
-                      {author}
-                    </span>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div
-                  className={cn(
-                    "flex items-center justify-between border-t pt-3 text-[11px] font-medium",
-                    isDark
-                      ? "border-white/14 text-white/65"
-                      : "border-black/[0.08] text-ink-muted",
-                  )}
-                >
-                  <span>Made with SaySo</span>
-                  <span>Google Review</span>
-                </div>
-              </div>
-            </motion.div>
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right: Clean Studio Controls */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.58, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col justify-center gap-6 px-[clamp(16px,3vw,36px)] py-7"
-          >
-            <div className="flex flex-col gap-2.5">
-              <span className="text-[13px] font-semibold text-ink-muted">Preview shop</span>
-              <div className="no-scrollbar scroll-fade-right flex flex-nowrap gap-1.5 overflow-x-auto pr-6 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pr-0">
+          {/* Right: Calm, Minimal Studio Controls */}
+          <div className="flex flex-col justify-center gap-7 px-[clamp(20px,3.2vw,44px)] py-8">
+            {/* 1. Compact Shop Switcher (subtle segmented track) */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div
+                role="tablist"
+                aria-label="Preview shop"
+                className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-black/[0.045] p-1"
+              >
                 {VERTICAL_LIST.map((v) => {
                   const active = v.key === activeVertical;
                   return (
                     <button
                       key={v.key}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => onSelectVertical(v.key)}
                       className={cn(
-                        "inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-all",
-                        active
-                          ? "bg-ink text-white"
-                          : "border border-black/[0.08] bg-white/80 text-ink-secondary hover:bg-white",
+                        "relative inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold whitespace-nowrap transition-colors",
+                        active ? "text-ink" : "text-ink-muted hover:text-ink",
                       )}
                     >
-                      {SHOP_ICONS[v.key]}
-                      <span>{v.label}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="studio-shop-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-white shadow-[0_1px_4px_rgba(17,17,19,0.12)]"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {SHOP_ICONS[v.key]}
+                        <span>{v.label}</span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex flex-col gap-2.5">
-              <span className="text-[13px] font-semibold text-ink-muted">Template</span>
-              <div role="group" aria-label="Story templates" className="no-scrollbar scroll-fade-right flex flex-nowrap gap-2 overflow-x-auto pr-6 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pr-0">
+            {/* 2. Pure Visual Theme Deck (all 14 themes, zero clutter) */}
+            <div className="flex flex-col gap-3">
+              <span className="text-[13px] font-bold tracking-[-0.01em] text-ink">
+                {activeTheme.label}
+              </span>
+
+              <div
+                role="group"
+                aria-label="Story themes"
+                className="no-scrollbar flex flex-nowrap gap-2.5 overflow-x-auto px-0.5 py-1.5 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0"
+              >
+                {STORY_THEME_LIST.map((t) => {
+                  const active = t.key === themeKey;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      title={t.label}
+                      aria-label={`${t.label} theme`}
+                      aria-pressed={active}
+                      onClick={() => handleSelectTheme(t.key)}
+                      className={cn(
+                        "group relative aspect-[3/4] w-[58px] shrink-0 cursor-pointer overflow-hidden rounded-[15px] transition-all duration-200 sm:w-auto",
+                        active
+                          ? "-translate-y-0.5 shadow-[0_12px_24px_-8px_rgba(17,17,19,0.42)] ring-2 ring-ink ring-offset-2 ring-offset-[#f8f9fc]"
+                          : "border border-black/[0.08] shadow-[0_4px_12px_-6px_rgba(17,17,19,0.2)] hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-8px_rgba(17,17,19,0.3)]",
+                      )}
+                      style={{ background: t.cssBackground }}
+                    >
+                      {t.bgImage && (
+                        <img
+                          src={t.bgImage}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[15px] shadow-[inset_0_1px_0_rgba(255,255,255,0.38)]"
+                      />
+                      {active && (
+                        <span className="absolute right-1.5 bottom-1.5 inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_6px_rgba(0,0,0,0.28)]">
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. Single-Row Story Type + Brand Accent Dots */}
+            <div className="flex flex-col gap-4">
+              <div
+                role="group"
+                aria-label="Story type"
+                className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5"
+              >
                 {STORY_TEMPLATE_LIST.map((tpl) => {
                   const active = tplKey === tpl.key;
+                  const shortLabel =
+                    tpl.key === "day"
+                      ? "Daily"
+                      : tpl.key === "month"
+                        ? "Monthly"
+                        : tpl.key === "recap"
+                          ? "Recap"
+                          : tpl.key === "milestone"
+                            ? "Milestone"
+                            : "Thanks";
                   return (
                     <button
                       key={tpl.key}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setTplKey(tpl.key)}
+                      onClick={() => handleSelectTemplate(tpl.key)}
                       style={
                         active
                           ? {
@@ -333,71 +397,74 @@ export function StoryStudioSection({
                           : undefined
                       }
                       className={cn(
-                        "min-h-[42px] shrink-0 cursor-pointer rounded-full px-4 text-[13.5px] font-semibold whitespace-nowrap transition-all duration-150",
+                        "min-h-[34px] shrink-0 cursor-pointer rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all",
                         active
-                          ? "border text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_22px_-10px_rgba(17,17,19,0.38)]"
-                          : "border border-black/[0.08] bg-white/88 text-ink shadow-[inset_0_1px_0_#fff] hover:-translate-y-0.5 hover:bg-white",
+                          ? "border text-white shadow-[0_6px_14px_-6px_rgba(17,17,19,0.35)]"
+                          : "border border-black/[0.07] bg-white/85 text-ink-secondary hover:bg-white hover:text-ink",
                       )}
                     >
-                      {tpl.label}
+                      {shortLabel}
                     </button>
                   );
                 })}
               </div>
-            </div>
 
-            <div className="flex flex-col gap-2.5">
-              <span className="text-[13px] font-semibold text-ink-muted">Brand accent</span>
-              <div role="group" aria-label="Story accent color" className="flex items-center gap-3">
-                {ACCENT_LIST.map((sw) => {
-                  const active = accentKey === sw.key;
-                  return (
-                    <button
-                      key={sw.key}
-                      type="button"
-                      aria-label={sw.label}
-                      aria-pressed={active}
-                      onClick={() => setAccentKey(sw.key)}
-                      style={{
-                        backgroundColor: sw.main,
-                        boxShadow: active
-                          ? `0 0 0 2.5px ${sw.main}, 0 0 0 5px rgba(255,255,255,0.95)`
-                          : "0 0 0 1px rgba(17,17,19,0.14), 0 4px 10px -4px rgba(17,17,19,0.25)",
-                      }}
-                      className="h-[36px] w-[36px] cursor-pointer rounded-full border-2 border-white transition-transform duration-150 hover:scale-105"
-                    />
-                  );
-                })}
+              <div className="flex items-center gap-2.5">
+                <span className="text-[11.5px] font-medium text-ink-muted">Accent</span>
+                <div role="group" aria-label="Story accent color" className="flex items-center gap-2.5">
+                  {ACCENT_LIST.map((sw) => {
+                    const active = accentKey === sw.key;
+                    return (
+                      <button
+                        key={sw.key}
+                        type="button"
+                        title={sw.label}
+                        aria-label={sw.label}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setAccentKey(sw.key);
+                          setUseAccentStars(true);
+                        }}
+                        style={{
+                          backgroundColor: sw.main,
+                          boxShadow: active
+                            ? `0 0 0 2px #f8f9fc, 0 0 0 3.5px ${sw.main}`
+                            : "0 0 0 1px rgba(17,17,19,0.14)",
+                        }}
+                        className="h-6 w-6 cursor-pointer rounded-full transition-transform duration-150 hover:scale-110"
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="btn-bevel-glass inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965]"
-              >
-                <Download className="h-[18px] w-[18px]" />
-                <span>Save PNG</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="btn-bevel-primary inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965]"
-              >
-                <Share className="h-[18px] w-[18px]" />
-                <span>Share</span>
-              </button>
+            {/* 4. Actions */}
+            <div className="flex flex-col gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="btn-bevel-glass inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965]"
+                >
+                  <Download className="h-[17px] w-[17px]" />
+                  <span>Save PNG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="btn-bevel-primary inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965]"
+                >
+                  <Share className="h-[17px] w-[17px]" />
+                  <span>Share</span>
+                </button>
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-ink-muted">
+                <ShieldCheck className="h-3.5 w-3.5 text-positive-ink" />
+                <span>Privacy safe · first name + initial only</span>
+              </div>
             </div>
-
-            <div className="inline-flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-              <span className="inline-flex items-center gap-1 rounded-full bg-positive-bg px-2.5 py-1 text-[12px] font-semibold text-positive-ink">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Privacy safe
-              </span>
-              <span>First name + initial shown by default.</span>
-            </div>
-          </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>

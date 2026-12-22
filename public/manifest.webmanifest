@@ -1,0 +1,57 @@
+{
+  "name": "SaySo — Customer reviews, made shareable.",
+  "short_name": "SaySo",
+  "description": "Turn Google reviews into clear insights and ready-to-share Instagram Stories.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5f8",
+  "theme_color": "#d92632",
+  "icons": [
+    {
+      "src": "/sayso-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Home",
+      "short_name": "Home",
+      "url": "/app/home",
+      "icons": [
+        {
+          "src": "/sayso-logo.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "short_name": "Reviews",
+      "url": "/app/reviews",
+      "icons": [
+        {
+          "src": "/sayso-logo.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Create Story",
+      "short_name": "Create",
+      "url": "/app/create",
+      "icons": [
+        {
+          "src": "/sayso-logo.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}

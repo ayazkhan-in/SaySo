@@ -11,16 +11,22 @@ import { FaqSection } from "@/components/faq-section";
 import { ShopLookupCta } from "@/components/shop-lookup-cta";
 import { Footer } from "@/components/footer";
 import { VERTICALS, type ShopListing, type VerticalKey } from "@/lib/sayso-data";
+import { navigate, useLocationPath } from "@/lib/router";
 
-// Lazy-load non-critical chunks (avatar engine + ajv schema validator, and modal) to keep initial TTI fast.
+// Lazy-load non-critical chunks (avatar engine + ajv schema validator, modal, and full MVP app) to keep initial TTI fast.
 const CompanionBot = lazy(() =>
   import("@/components/companion-bot").then((m) => ({ default: m.CompanionBot })),
 );
 const PreviewModal = lazy(() =>
   import("@/components/preview-modal").then((m) => ({ default: m.PreviewModal })),
 );
+const SaySoApp = lazy(() =>
+  import("@/app/sayso-app").then((m) => ({ default: m.SaySoApp })),
+);
 
 export function App() {
+  const { pathname } = useLocationPath();
+  const isAppRoute = pathname === "/app" || pathname.startsWith("/app/");
   const [activeVertical, setActiveVertical] = useState<VerticalKey>("cafe");
   const [modalListing, setModalListing] = useState<ShopListing | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -53,11 +59,25 @@ export function App() {
     (listing: ShopListing) => {
       setModalListing(null);
       setActiveVertical(listing.vertical);
-      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
-      showToast(`Loaded ${listing.name} into Story Studio`);
+      navigate("/app/onboarding");
     },
-    [showToast],
+    [],
   );
+
+  if (isAppRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-[100svh] flex-col items-center justify-center gap-3 bg-surface text-ink-muted">
+            <img src="/sayso-logo.svg" alt="SaySo" width={48} height={42} className="h-11 w-12" />
+            <span className="text-[14px] font-medium">Opening SaySo…</span>
+          </div>
+        }
+      >
+        <SaySoApp />
+      </Suspense>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

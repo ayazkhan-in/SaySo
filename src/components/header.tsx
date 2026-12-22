@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { navigate } from "@/lib/router";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -61,13 +62,17 @@ export const Header = memo(function Header() {
         </div>
 
         <motion.a
-          href="#find-shop"
+          href="/app"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/app");
+          }}
           initial={{ opacity: 0, x: 6 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.14, ease: EASE }}
           className="btn-bevel-primary inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] md:min-h-[40px] md:px-[18px] md:text-[14px]"
         >
-          Find your shop
+          Open app
         </motion.a>
       </motion.nav>
     </header>

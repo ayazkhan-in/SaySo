@@ -95,11 +95,12 @@ export function PreviewModal({ listing, onClose, onOpenStudio }: PreviewModalPro
               onClick={() => onOpenStudio(listing)}
               className="btn-bevel-primary inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center rounded-full text-[16px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97]"
             >
-              Open in Story Studio
+              Open in SaySo App
             </button>
 
             <p className="text-center text-[12.5px] text-ink-muted">
-              Sample preview using demo data. Live Google lookup launches with the SaySo web app.
+              Free mobile web app. Connect Supabase &amp; free APIs anytime to sync live Google
+              reviews.
             </p>
           </motion.div>
         </motion.div>

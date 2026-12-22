@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { AnimatedNumber } from "@/components/animated-number";
 import { cn } from "@/lib/utils";
 
 type MoodKey = "loved" | "mixed" | "fix";
@@ -8,6 +9,8 @@ interface MoodData {
   key: MoodKey;
   label: string;
   pct: string;
+  pctValue: number;
+  countValue: number;
   count: string;
   accent: string;
   tint: string;
@@ -31,6 +34,8 @@ const MOODS: Record<MoodKey, MoodData> = {
     key: "loved",
     label: "Loved",
     pct: "83%",
+    pctValue: 83,
+    countValue: 118,
     count: "118 of 142 reviews",
     accent: "#16A34A",
     tint: "#DCFCE7",
@@ -74,6 +79,8 @@ const MOODS: Record<MoodKey, MoodData> = {
     key: "mixed",
     label: "Mixed",
     pct: "11%",
+    pctValue: 11,
+    countValue: 16,
     count: "16 of 142 reviews",
     accent: "#D97706",
     tint: "#FEF3C7",
@@ -117,6 +124,8 @@ const MOODS: Record<MoodKey, MoodData> = {
     key: "fix",
     label: "Needs fix",
     pct: "6%",
+    pctValue: 6,
+    countValue: 8,
     count: "8 of 142 reviews",
     accent: "#D92632",
     tint: "#FDECEC",
@@ -209,27 +218,30 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           </div>
 
           <div className="flex flex-col items-start md:items-end">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={mood.key}
-                initial={{ opacity: 0, y: 14, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -12, scale: 0.94 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                style={{ color: mood.accent }}
-                className="tabular text-[clamp(3.6rem,7vw,5.6rem)] leading-[0.9] font-bold tracking-[-0.05em]"
-              >
-                {mood.pct}
-              </motion.span>
-            </AnimatePresence>
+            <motion.span
+              style={{ color: mood.accent }}
+              initial={{ opacity: 0, y: 14, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="tabular text-[clamp(3.6rem,7vw,5.6rem)] leading-[0.9] font-bold tracking-[-0.05em] transition-colors duration-300"
+            >
+              <AnimatedNumber value={mood.pctValue} suffix="%" duration={0.85} />
+            </motion.span>
             <span className="tabular mt-2 text-[14px] font-semibold text-ink-muted">
-              {mood.count} · {mood.label}
+              <AnimatedNumber value={mood.countValue} duration={0.75} /> of 142 reviews · {mood.label}
             </span>
           </div>
         </motion.div>
 
         {/* Minimal Puffy Glass Mood Switcher — unbroken single-row pill slider */}
-        <div className="mt-7 flex justify-center sm:mt-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.52, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-7 flex justify-center sm:mt-8"
+        >
           <div
             role="tablist"
             aria-label="Filter sentiment lens"
@@ -273,7 +285,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Floating Frosted Glass Review Deck — horizontal snap carousel on phone, fanned deck on md+ */}
         <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:items-stretch md:gap-6 md:overflow-visible md:px-0 md:pt-0 md:pb-0">
@@ -332,22 +344,32 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
         </div>
 
         {/* Single Tactile Sentiment Spectrum Bar */}
-        <div className="mt-8 flex flex-col gap-3 md:mt-14">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 flex flex-col gap-3 md:mt-14"
+        >
           <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/75 p-0.5 shadow-[inset_0_1px_2px_rgba(17,17,19,0.08)] backdrop-blur-xl">
-            {SEGMENTS.map((seg) => {
+            {SEGMENTS.map((seg, idx) => {
               const active = seg.key === moodKey;
               return (
-                <button
+                <motion.button
                   key={seg.key}
                   type="button"
                   onClick={() => handleMoodChange(seg.key)}
                   aria-label={`Show ${seg.label}`}
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.72, delay: 0.12 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     width: `${seg.pct}%`,
                     backgroundColor: seg.color,
                     opacity: active ? 1 : 0.35,
                   }}
-                  className="h-full cursor-pointer transition-all duration-300 first:rounded-l-full last:rounded-r-full hover:opacity-100"
+                  className="h-full origin-left cursor-pointer transition-opacity duration-300 first:rounded-l-full last:rounded-r-full hover:opacity-100"
                 />
               );
             })}
@@ -356,7 +378,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
             <span>Hearth &amp; Crumb · 142 verified Google reviews</span>
             <span>Tap any mood or segment to explore</span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

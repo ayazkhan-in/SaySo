@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { ChevronRight, Search } from "lucide-react";
 import { SAMPLE_LISTINGS, type ShopListing } from "@/lib/sayso-data";
 
@@ -37,7 +37,7 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
   };
 
   return (
-    <section id="find-shop" className="scroll-mt-20 py-[clamp(48px,8.5vw,122px)]">
+    <section id="find-shop" className="cv-auto scroll-mt-20 py-[clamp(48px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -90,42 +90,48 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
               </button>
             </div>
 
-            {open && (
-              <div
-                role="listbox"
-                aria-label="Sample Google listings"
-                className="overflow-hidden rounded-[24px] border border-black/[0.08] bg-white/96 text-left shadow-[0_24px_60px_-18px_rgba(17,17,19,0.18)] backdrop-blur-2xl"
-              >
-                {matches.length === 0 ? (
-                  <div className="px-4 py-3.5 text-[13.5px] text-ink-muted">
-                    Try “Hearth”, “Velvet”, “Juniper”, “Ironwood”, or “Cedar”.
-                  </div>
-                ) : (
-                  matches.map((item) => (
-                    <button
-                      key={item.name}
-                      type="button"
-                      role="option"
-                      onClick={() => {
-                        setOpen(false);
-                        onSelectListing(item);
-                      }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-brand/[0.045]"
-                    >
-                      <span>
-                        <strong className="block text-[14.5px] font-semibold text-ink">
-                          {item.name}
-                        </strong>
-                        <span className="tabular text-[12.5px] text-ink-muted">
-                          {item.address} · {item.rating} ({item.count})
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  role="listbox"
+                  aria-label="Sample Google listings"
+                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden rounded-[24px] border border-black/[0.08] bg-white/98 text-left shadow-[0_24px_60px_-18px_rgba(17,17,19,0.18)]"
+                >
+                  {matches.length === 0 ? (
+                    <div className="px-4 py-3.5 text-[13.5px] text-ink-muted">
+                      Try “Hearth”, “Velvet”, “Juniper”, “Ironwood”, or “Cedar”.
+                    </div>
+                  ) : (
+                    matches.map((item) => (
+                      <button
+                        key={item.name}
+                        type="button"
+                        role="option"
+                        onClick={() => {
+                          setOpen(false);
+                          onSelectListing(item);
+                        }}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-brand/[0.045]"
+                      >
+                        <span>
+                          <strong className="block text-[14.5px] font-semibold text-ink">
+                            {item.name}
+                          </strong>
+                          <span className="tabular text-[12.5px] text-ink-muted">
+                            {item.address} · {item.rating} ({item.count})
+                          </span>
                         </span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
+                        <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
+                      </button>
+                    ))
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <p className="relative z-10 text-[13.5px] text-ink-muted">

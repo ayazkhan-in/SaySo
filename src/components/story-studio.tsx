@@ -155,7 +155,7 @@ export function StoryStudioSection({
             <div
               role="tablist"
               aria-label="Story aspect ratio"
-              className="relative z-10 grid w-full max-w-[300px] grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/65 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-xl"
+              className="relative z-10 grid w-full max-w-[300px] grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-sm"
             >
               {RATIOS.map((r) => {
                 const selected = ratio === r.key;
@@ -167,25 +167,38 @@ export function StoryStudioSection({
                     aria-selected={selected}
                     onClick={() => setRatio(r.key)}
                     className={cn(
-                      "inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-all duration-200",
-                      selected ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink",
+                      "relative inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors duration-200",
+                      selected ? "text-ink" : "text-ink-muted hover:text-ink",
                     )}
                   >
+                    {selected && (
+                      <motion.span
+                        layoutId="studio-ratio-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-sm"
+                      />
+                    )}
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-block rounded-[3px] border-2 border-current",
+                        "relative z-10 inline-block rounded-[3px] border-2 border-current",
                         r.glyphClass,
                       )}
                     />
-                    <span>{r.key}</span>
+                    <span className="relative z-10">{r.key}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Live Story Card Frame */}
-            <div className="relative z-10 flex w-full flex-1 items-center justify-center py-2">
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex w-full flex-1 items-center justify-center py-2"
+            >
               <div
                 className={cn(
                   "relative flex flex-col justify-between rounded-[28px] border p-5 shadow-[0_34px_70px_-20px_rgba(17,17,19,0.28),0_10px_24px_-12px_rgba(17,17,19,0.1)] transition-all duration-300 sm:p-6",
@@ -264,11 +277,17 @@ export function StoryStudioSection({
                   <span>Google Review</span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Right: Clean Studio Controls */}
-          <div className="flex flex-col justify-center gap-6 px-[clamp(16px,3vw,36px)] py-7">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.58, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col justify-center gap-6 px-[clamp(16px,3vw,36px)] py-7"
+          >
             <div className="flex flex-col gap-2.5">
               <span className="text-[13px] font-semibold text-ink-muted">Preview shop</span>
               <div className="no-scrollbar scroll-fade-right flex flex-nowrap gap-1.5 overflow-x-auto pr-6 pb-0.5 sm:flex-wrap sm:overflow-visible sm:pr-0">
@@ -378,7 +397,7 @@ export function StoryStudioSection({
               </span>
               <span>First name + initial shown by default.</span>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

@@ -125,21 +125,18 @@ export function HeadlineReviewPopups({
                   scale: 0.9,
                   y: item.offsetY + 14,
                   rotate: 0,
-                  filter: "blur(4px)",
                 }}
                 animate={{
                   opacity: 1,
                   scale: 1,
                   y: item.offsetY,
                   rotate: item.rotate,
-                  filter: "blur(0px)",
                 }}
                 exit={{
                   opacity: 0,
                   scale: 0.92,
                   y: item.offsetY + 10,
-                  filter: "blur(3px)",
-                  transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
+                  transition: { duration: 0.15, ease: [0.4, 0, 1, 1] },
                 }}
                 transition={{
                   type: "spring",
@@ -148,7 +145,7 @@ export function HeadlineReviewPopups({
                   mass: 0.85,
                   delay: idx * 0.045,
                 }}
-                className={`flex shrink-0 items-center gap-2 rounded-2xl border bg-white/95 px-2.5 py-2 text-left whitespace-nowrap shadow-[inset_0_1px_0_#fff,0_14px_30px_-14px_rgba(17,17,19,0.18),0_4px_10px_-6px_rgba(17,17,19,0.06)] backdrop-blur-xl ${tone.border}`}
+                className={`flex shrink-0 items-center gap-2 rounded-2xl border bg-white/98 px-2.5 py-2 text-left whitespace-nowrap shadow-[inset_0_1px_0_#fff,0_12px_24px_-12px_rgba(17,17,19,0.16),0_3px_8px_-4px_rgba(17,17,19,0.06)] ${tone.border}`}
               >
                 <span
                   className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${tone.badgeBg} ${tone.badgeText}`}

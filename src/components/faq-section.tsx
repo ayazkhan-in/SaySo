@@ -54,7 +54,7 @@ export const FaqSection = memo(function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
 
   return (
-    <section id="faq" className="scroll-mt-20 py-[clamp(52px,8.5vw,122px)]">
+    <section id="faq" className="cv-auto scroll-mt-20 py-[clamp(52px,8.5vw,122px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <div className="grid grid-cols-1 items-start gap-[clamp(32px,6vw,72px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left Sticky Minimal Heading */}
@@ -74,18 +74,16 @@ export const FaqSection = memo(function FaqSection() {
           </motion.div>
 
           {/* Right Frosted Glass Accordion */}
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: 0.06, ease: EASE }}
-            className="flex flex-col gap-3"
-          >
-            {FAQS.map((item) => {
+          <div className="flex flex-col gap-3">
+            {FAQS.map((item, idx) => {
               const isOpen = openId === item.id;
               return (
-                <div
+                <motion.div
                   key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.48, delay: idx * 0.05, ease: EASE }}
                   className={cn(
                     "overflow-hidden rounded-[26px] transition-all duration-200",
                     isOpen ? "glass-strong" : "glass hover:bg-white/95",
@@ -131,10 +129,10 @@ export const FaqSection = memo(function FaqSection() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

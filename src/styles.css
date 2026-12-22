@@ -26,23 +26,23 @@
   --shadow-puffy:
     inset 0 2px 1px rgba(255, 255, 255, 0.96),
     inset 0 -2px 4px rgba(17, 17, 19, 0.045),
-    0 18px 38px -18px rgba(17, 17, 19, 0.14),
-    0 4px 12px -4px rgba(17, 17, 19, 0.06);
+    0 16px 34px -18px rgba(17, 17, 19, 0.14),
+    0 4px 10px -4px rgba(17, 17, 19, 0.05);
   --shadow-puffy-strong:
     inset 0 2px 1.5px rgba(255, 255, 255, 1),
     inset 0 -3px 6px rgba(17, 17, 19, 0.055),
-    0 24px 52px -20px rgba(17, 17, 19, 0.18),
-    0 6px 16px -6px rgba(17, 17, 19, 0.08);
+    0 20px 44px -20px rgba(17, 17, 19, 0.16),
+    0 6px 14px -6px rgba(17, 17, 19, 0.07);
   --shadow-puffy-pill:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
     inset 0 -1.5px 2px rgba(17, 17, 19, 0.05),
-    0 10px 24px -10px rgba(17, 17, 19, 0.14),
-    0 2px 6px -2px rgba(17, 17, 19, 0.06);
+    0 10px 22px -10px rgba(17, 17, 19, 0.13),
+    0 2px 6px -2px rgba(17, 17, 19, 0.05);
   --shadow-brand-btn:
     inset 0 2px 1px rgba(255, 255, 255, 0.42),
     inset 0 -2px 3px rgba(96, 8, 16, 0.24),
-    0 14px 28px -10px rgba(217, 38, 50, 0.56),
-    0 3px 8px -2px rgba(217, 38, 50, 0.26);
+    0 12px 24px -10px rgba(217, 38, 50, 0.5),
+    0 3px 8px -2px rgba(217, 38, 50, 0.24);
 }
 
 @layer base {
@@ -74,27 +74,22 @@
   }
 }
 
+/* Specular frosted glass surfaces — pure CSS gradients/bevels avoid dozens of multi-megabyte GPU backdrop-filter textures */
 @utility glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 252, 0.78) 100%);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 249, 252, 0.91) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow: var(--shadow-puffy);
 }
 
 @utility glass-strong {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 250, 253, 0.88) 100%);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(249, 250, 253, 0.94) 100%);
   border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow: var(--shadow-puffy-strong);
 }
 
 @utility glass-pill {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 248, 251, 0.84) 100%);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 248, 251, 0.93) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: var(--shadow-puffy-pill);
 }
 
@@ -107,8 +102,6 @@
 
 @utility btn-bevel-glass {
   background: linear-gradient(180deg, #ffffff 0%, #f3f4f8 100%);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
   color: #111113;
   border: 1px solid rgba(17, 17, 19, 0.08);
   box-shadow: var(--shadow-puffy-pill);
@@ -117,18 +110,21 @@
 @utility phone-shell {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.14) 55%,
-    rgba(235, 238, 245, 0.24) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.68) 55%,
+    rgba(235, 238, 245, 0.78) 100%
   );
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.88),
-    inset 0 -2px 2px rgba(255, 255, 255, 0.36),
-    0 34px 80px -24px rgba(17, 17, 19, 0.2),
-    0 10px 26px -14px rgba(17, 17, 19, 0.08);
+    inset 0 2px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 2px rgba(255, 255, 255, 0.42),
+    0 28px 64px -24px rgba(17, 17, 19, 0.2),
+    0 10px 22px -14px rgba(17, 17, 19, 0.08);
+}
+
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 @utility tabular {
@@ -168,11 +164,11 @@
   display: flex;
   width: max-content;
   animation: marquee-scroll 42s linear infinite;
-  will-change: transform;
 }
 
 .marquee-viewport:hover .marquee-track,
-.marquee-viewport:focus-within .marquee-track {
+.marquee-viewport:focus-within .marquee-track,
+.marquee-paused .marquee-track {
   animation-play-state: paused;
 }
 
@@ -188,74 +184,21 @@
   }
 }
 
-@keyframes hero-mobile-drift-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes hero-mobile-drift-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-mobile-track-left {
-  display: flex;
-  width: max-content;
-  animation: hero-mobile-drift-left 34s linear infinite;
-  will-change: transform;
-}
-
-.hero-mobile-track-right {
-  display: flex;
-  width: max-content;
-  animation: hero-mobile-drift-right 40s linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .marquee-track {
-    animation: none;
-  }
-  .hero-arc-row,
-  .hero-arc-item,
-  .hero-mobile-track-left,
-  .hero-mobile-track-right {
-    animation: none !important;
-  }
-  .hero-arc-row {
-    opacity: 0.4 !important;
-  }
-}
-
 /* ===========================
-   HERO ARCHED REVIEW CARDS BACKDROP (Flow-inspired curved streams)
+   HERO ARCHED REVIEW CARDS BACKDROP
+   Pure GPU translate3d Bezier arcs (zero offset-path layout/recalc thrashing)
    =========================== */
 .hero-arc-row {
-  animation: heroArcSplashIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: heroArcSplashIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes heroArcSplashIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
-  }
-  35% {
-    opacity: 0.72;
+    transform: translate3d(0, 20px, 0);
   }
   100% {
-    opacity: 0.56;
+    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -264,40 +207,105 @@
   position: absolute;
   top: 0;
   left: 0;
-  offset-rotate: auto 0deg;
-  offset-anchor: 50% 50%;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: offset-distance;
+  contain: layout style paint;
 }
 
-@keyframes heroArcForward {
-  0% {
-    offset-distance: 0%;
-  }
-  100% {
-    offset-distance: 100%;
-  }
+.hero-arc-paused .hero-arc-item {
+  animation-play-state: paused;
 }
 
-@keyframes heroArcReverse {
-  0% {
-    offset-distance: 100%;
-  }
-  100% {
-    offset-distance: 0%;
-  }
+@keyframes heroArc1 {
+  0% { transform: translate3d(calc(-340px - 50%), calc(120px - 50%), 0) rotate(-9.86deg); }
+  6.25% { transform: translate3d(calc(-192.5px - 50%), calc(96px - 50%), 0) rotate(-8.64deg); }
+  12.50% { transform: translate3d(calc(-45px - 50%), calc(75.2px - 50%), 0) rotate(-7.42deg); }
+  18.75% { transform: translate3d(calc(102.5px - 50%), calc(57.5px - 50%), 0) rotate(-6.2deg); }
+  25% { transform: translate3d(calc(250px - 50%), calc(43.1px - 50%), 0) rotate(-4.96deg); }
+  31.25% { transform: translate3d(calc(397.5px - 50%), calc(31.9px - 50%), 0) rotate(-3.73deg); }
+  37.50% { transform: translate3d(calc(545px - 50%), calc(23.9px - 50%), 0) rotate(-2.49deg); }
+  43.75% { transform: translate3d(calc(692.5px - 50%), calc(19.1px - 50%), 0) rotate(-1.24deg); }
+  50% { transform: translate3d(calc(840px - 50%), calc(17.5px - 50%), 0) rotate(0deg); }
+  56.25% { transform: translate3d(calc(987.5px - 50%), calc(19.1px - 50%), 0) rotate(1.24deg); }
+  62.50% { transform: translate3d(calc(1135px - 50%), calc(23.9px - 50%), 0) rotate(2.49deg); }
+  68.75% { transform: translate3d(calc(1282.5px - 50%), calc(31.9px - 50%), 0) rotate(3.73deg); }
+  75% { transform: translate3d(calc(1430px - 50%), calc(43.1px - 50%), 0) rotate(4.96deg); }
+  81.25% { transform: translate3d(calc(1577.5px - 50%), calc(57.5px - 50%), 0) rotate(6.2deg); }
+  87.50% { transform: translate3d(calc(1725px - 50%), calc(75.2px - 50%), 0) rotate(7.42deg); }
+  93.75% { transform: translate3d(calc(1872.5px - 50%), calc(96px - 50%), 0) rotate(8.64deg); }
+  100% { transform: translate3d(calc(2020px - 50%), calc(120px - 50%), 0) rotate(9.86deg); }
 }
 
-@media (max-width: 639px) {
-  @keyframes heroArcSplashIn {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 16px, 0);
-    }
-    100% {
-      opacity: 0.68;
-      transform: translate3d(0, 0, 0);
-    }
+@keyframes heroArc2 {
+  0% { transform: translate3d(calc(-340px - 50%), calc(325px - 50%), 0) rotate(-9.86deg); }
+  6.25% { transform: translate3d(calc(-192.5px - 50%), calc(301px - 50%), 0) rotate(-8.64deg); }
+  12.50% { transform: translate3d(calc(-45px - 50%), calc(280.2px - 50%), 0) rotate(-7.42deg); }
+  18.75% { transform: translate3d(calc(102.5px - 50%), calc(262.5px - 50%), 0) rotate(-6.2deg); }
+  25% { transform: translate3d(calc(250px - 50%), calc(248.1px - 50%), 0) rotate(-4.96deg); }
+  31.25% { transform: translate3d(calc(397.5px - 50%), calc(236.9px - 50%), 0) rotate(-3.73deg); }
+  37.50% { transform: translate3d(calc(545px - 50%), calc(228.9px - 50%), 0) rotate(-2.49deg); }
+  43.75% { transform: translate3d(calc(692.5px - 50%), calc(224.1px - 50%), 0) rotate(-1.24deg); }
+  50% { transform: translate3d(calc(840px - 50%), calc(222.5px - 50%), 0) rotate(0deg); }
+  56.25% { transform: translate3d(calc(987.5px - 50%), calc(224.1px - 50%), 0) rotate(1.24deg); }
+  62.50% { transform: translate3d(calc(1135px - 50%), calc(228.9px - 50%), 0) rotate(2.49deg); }
+  68.75% { transform: translate3d(calc(1282.5px - 50%), calc(236.9px - 50%), 0) rotate(3.73deg); }
+  75% { transform: translate3d(calc(1430px - 50%), calc(248.1px - 50%), 0) rotate(4.96deg); }
+  81.25% { transform: translate3d(calc(1577.5px - 50%), calc(262.5px - 50%), 0) rotate(6.2deg); }
+  87.50% { transform: translate3d(calc(1725px - 50%), calc(280.2px - 50%), 0) rotate(7.42deg); }
+  93.75% { transform: translate3d(calc(1872.5px - 50%), calc(301px - 50%), 0) rotate(8.64deg); }
+  100% { transform: translate3d(calc(2020px - 50%), calc(325px - 50%), 0) rotate(9.86deg); }
+}
+
+@keyframes heroArc3 {
+  0% { transform: translate3d(calc(-340px - 50%), calc(530px - 50%), 0) rotate(-9.86deg); }
+  6.25% { transform: translate3d(calc(-192.5px - 50%), calc(506px - 50%), 0) rotate(-8.64deg); }
+  12.50% { transform: translate3d(calc(-45px - 50%), calc(485.2px - 50%), 0) rotate(-7.42deg); }
+  18.75% { transform: translate3d(calc(102.5px - 50%), calc(467.5px - 50%), 0) rotate(-6.2deg); }
+  25% { transform: translate3d(calc(250px - 50%), calc(453.1px - 50%), 0) rotate(-4.96deg); }
+  31.25% { transform: translate3d(calc(397.5px - 50%), calc(441.9px - 50%), 0) rotate(-3.73deg); }
+  37.50% { transform: translate3d(calc(545px - 50%), calc(433.9px - 50%), 0) rotate(-2.49deg); }
+  43.75% { transform: translate3d(calc(692.5px - 50%), calc(429.1px - 50%), 0) rotate(-1.24deg); }
+  50% { transform: translate3d(calc(840px - 50%), calc(427.5px - 50%), 0) rotate(0deg); }
+  56.25% { transform: translate3d(calc(987.5px - 50%), calc(429.1px - 50%), 0) rotate(1.24deg); }
+  62.50% { transform: translate3d(calc(1135px - 50%), calc(433.9px - 50%), 0) rotate(2.49deg); }
+  68.75% { transform: translate3d(calc(1282.5px - 50%), calc(441.9px - 50%), 0) rotate(3.73deg); }
+  75% { transform: translate3d(calc(1430px - 50%), calc(453.1px - 50%), 0) rotate(4.96deg); }
+  81.25% { transform: translate3d(calc(1577.5px - 50%), calc(467.5px - 50%), 0) rotate(6.2deg); }
+  87.50% { transform: translate3d(calc(1725px - 50%), calc(485.2px - 50%), 0) rotate(7.42deg); }
+  93.75% { transform: translate3d(calc(1872.5px - 50%), calc(506px - 50%), 0) rotate(8.64deg); }
+  100% { transform: translate3d(calc(2020px - 50%), calc(530px - 50%), 0) rotate(9.86deg); }
+}
+
+@keyframes heroArc4 {
+  0% { transform: translate3d(calc(-340px - 50%), calc(735px - 50%), 0) rotate(-9.86deg); }
+  6.25% { transform: translate3d(calc(-192.5px - 50%), calc(711px - 50%), 0) rotate(-8.64deg); }
+  12.50% { transform: translate3d(calc(-45px - 50%), calc(690.2px - 50%), 0) rotate(-7.42deg); }
+  18.75% { transform: translate3d(calc(102.5px - 50%), calc(672.5px - 50%), 0) rotate(-6.2deg); }
+  25% { transform: translate3d(calc(250px - 50%), calc(658.1px - 50%), 0) rotate(-4.96deg); }
+  31.25% { transform: translate3d(calc(397.5px - 50%), calc(646.9px - 50%), 0) rotate(-3.73deg); }
+  37.50% { transform: translate3d(calc(545px - 50%), calc(638.9px - 50%), 0) rotate(-2.49deg); }
+  43.75% { transform: translate3d(calc(692.5px - 50%), calc(634.1px - 50%), 0) rotate(-1.24deg); }
+  50% { transform: translate3d(calc(840px - 50%), calc(632.5px - 50%), 0) rotate(0deg); }
+  56.25% { transform: translate3d(calc(987.5px - 50%), calc(634.1px - 50%), 0) rotate(1.24deg); }
+  62.50% { transform: translate3d(calc(1135px - 50%), calc(638.9px - 50%), 0) rotate(2.49deg); }
+  68.75% { transform: translate3d(calc(1282.5px - 50%), calc(646.9px - 50%), 0) rotate(3.73deg); }
+  75% { transform: translate3d(calc(1430px - 50%), calc(658.1px - 50%), 0) rotate(4.96deg); }
+  81.25% { transform: translate3d(calc(1577.5px - 50%), calc(672.5px - 50%), 0) rotate(6.2deg); }
+  87.50% { transform: translate3d(calc(1725px - 50%), calc(690.2px - 50%), 0) rotate(7.42deg); }
+  93.75% { transform: translate3d(calc(1872.5px - 50%), calc(711px - 50%), 0) rotate(8.64deg); }
+  100% { transform: translate3d(calc(2020px - 50%), calc(735px - 50%), 0) rotate(9.86deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .hero-arc-row,
+  .hero-arc-item {
+    animation: none !important;
+  }
+  .hero-arc-row {
+    opacity: 1 !important;
   }
 }

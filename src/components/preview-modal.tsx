@@ -31,7 +31,7 @@ export function PreviewModal({ listing, onClose, onOpenStudio }: PreviewModalPro
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/35 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/38 p-4 backdrop-blur-xs sm:items-center"
         >
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -39,7 +39,7 @@ export function PreviewModal({ listing, onClose, onOpenStudio }: PreviewModalPro
             exit={{ opacity: 0, y: 18, scale: 0.97 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-[440px] flex-col gap-[18px] rounded-[30px] border border-white bg-white/95 p-6 shadow-[0_32px_80px_-20px_rgba(17,17,19,0.35)] backdrop-blur-2xl"
+            className="flex w-full max-w-[440px] flex-col gap-[18px] rounded-[30px] border border-white bg-white/98 p-6 shadow-[0_32px_80px_-20px_rgba(17,17,19,0.35)]"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import {
   Check,
@@ -22,6 +22,7 @@ import {
 import { VERTICAL_LIST, VERTICALS, type VerticalKey } from "@/lib/sayso-data";
 import { CursorText, HeadlineReviewPopups } from "@/components/effects/cursor-text";
 import { HeroReviewBackdrop } from "@/components/hero-review-backdrop";
+import { AnimatedMetric } from "@/components/animated-number";
 import { cn } from "@/lib/utils";
 
 const VERTICAL_ICONS: Record<VerticalKey, ReactNode> = {
@@ -37,9 +38,21 @@ interface HeroSectionProps {
   onSelectVertical: (key: VerticalKey) => void;
 }
 
+function readHeroViewport() {
+  if (typeof window === "undefined") {
+    return { isDesktop: false, reducedMotion: false };
+  }
+  return {
+    isDesktop: window.matchMedia("(min-width: 768px)").matches,
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  };
+}
+
 export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionProps) {
   const data = VERTICALS[activeVertical];
   const [headlineHovered, setHeadlineHovered] = useState(false);
+  const [initialViewport] = useState(readHeroViewport);
+  const [isDesktop, setIsDesktop] = useState(initialViewport.isDesktop);
   const stageRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: stageRef,
@@ -47,9 +60,33 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
   });
   const phoneY = useTransform(scrollYProgress, [0, 1], [18, -22]);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Play the full-screen arched review stream as a splash, then clear the center as hero content enters
+  const playSplash = initialViewport.isDesktop && !initialViewport.reducedMotion;
+  const introOffset = playSplash ? 1.0 : 0;
+
   return (
-    <section className="relative flex min-h-[calc(100svh-76px)] items-center overflow-hidden pt-[clamp(24px,4vh,48px)] pb-[clamp(36px,6vh,68px)]">
-      <HeroReviewBackdrop />
+    <section className="relative -mt-[66px] flex min-h-[100svh] items-center overflow-hidden pt-[calc(66px+clamp(28px,4vh,48px))] pb-[clamp(40px,6vh,72px)] md:-mt-[70px] md:pt-[calc(70px+clamp(36px,5vh,58px))]">
+      {/* Unmounted on mobile (<768px) to keep old phones fast and clean */}
+      {isDesktop && <HeroReviewBackdrop playSplash={playSplash} />}
+
+      {/* Subtle reverse radial red glow anchored at the top edge (sits above the backdrop scrim for a seamless edge-to-edge wash) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[min(680px,82%)]"
+        style={{
+          background: [
+            "radial-gradient(ellipse 90% 56% at 50% -14%, rgba(217,38,50,0.16) 0%, rgba(217,38,50,0.085) 34%, rgba(234,53,65,0.03) 58%, transparent 80%)",
+            "radial-gradient(ellipse 52% 28% at 50% -8%, rgba(234,53,65,0.13) 0%, rgba(217,38,50,0.04) 55%, transparent 84%)",
+          ].join(", "),
+        }}
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <div className="grid grid-cols-1 items-center gap-[clamp(32px,5vw,56px)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
@@ -58,12 +95,12 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
             <div className="relative">
               <HeadlineReviewPopups active={headlineHovered} />
               <motion.h1
-                initial={{ opacity: 0, y: 22 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.62, delay: introOffset, ease: [0.22, 1, 0.36, 1] }}
                 onMouseEnter={() => setHeadlineHovered(true)}
                 onMouseLeave={() => setHeadlineHovered(false)}
-                className="text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.06] font-bold tracking-[-0.045em] text-balance text-ink drop-shadow-[0_2px_18px_rgba(244,245,248,0.95)]"
+                className="text-[clamp(2.45rem,4.7vw,4.35rem)] leading-[1.06] font-bold tracking-[-0.045em] text-balance text-ink"
               >
                 Know what guests{" "}
                 <CursorText active={headlineHovered}>really</CursorText>{" "}
@@ -72,18 +109,18 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
             </div>
 
             <motion.p
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-[38ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.48] tracking-[-0.012em] text-pretty text-ink-secondary drop-shadow-[0_1px_14px_rgba(244,245,248,0.95)]"
+              transition={{ duration: 0.6, delay: introOffset + 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-[38ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.48] tracking-[-0.012em] text-pretty text-ink-secondary"
             >
               Turn Google reviews into clear insights and ready-to-share Stories.
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.58, delay: introOffset + 0.14, ease: [0.22, 1, 0.36, 1] }}
               className="mt-1 flex w-full max-w-[360px] flex-col gap-2.5 sm:max-w-none sm:w-auto sm:flex-row sm:gap-3 lg:justify-start"
             >
               <a
@@ -104,9 +141,9 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
 
             {/* Interactive Business Vertical Switcher — all 5 fit cleanly in one row on mobile */}
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.56, delay: introOffset + 0.2, ease: [0.22, 1, 0.36, 1] }}
               role="group"
               aria-label="Preview by business type"
               className="glass-pill no-scrollbar mt-1 flex w-full max-w-full flex-nowrap items-center justify-between gap-0.5 overflow-x-auto rounded-full p-1 sm:mt-2 sm:w-auto sm:justify-start sm:gap-1.5 sm:p-1.5"
@@ -140,10 +177,10 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
           <div ref={stageRef} className="relative flex items-center justify-center pt-2 pb-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute aspect-square w-[min(98%,480px)] rounded-full blur-[56px]"
+              className="pointer-events-none absolute aspect-square w-[min(98%,520px)] rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(217,38,50,0.08) 0%, rgba(253,236,236,0.26) 46%, transparent 74%)",
+                  "radial-gradient(circle, rgba(217,38,50,0.09) 0%, rgba(253,236,236,0.24) 40%, rgba(253,236,236,0.06) 62%, transparent 76%)",
               }}
             />
 
@@ -151,7 +188,7 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
               style={{ y: phoneY }}
               initial={{ opacity: 0, scale: 0.96, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.68, delay: introOffset + 0.12, ease: [0.22, 1, 0.36, 1] }}
               aria-label="Interactive preview of the SaySo mobile app"
               className="phone-shell relative z-10 w-[min(90vw,344px)] min-w-[292px] rounded-[50px] p-[9px] sm:rounded-[54px] lg:w-[min(100%,352px)]"
             >
@@ -194,7 +231,11 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                         </div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="tabular text-[24px] leading-none font-bold tracking-[-0.03em] text-ink">
-                            {data.rating}
+                            <AnimatedMetric
+                              value={data.rating}
+                              immediate
+                              delay={introOffset + 0.25}
+                            />
                           </span>
                           <span className="tabular text-[11.5px] font-semibold text-positive-ink">
                             {data.ratingDelta}
@@ -209,7 +250,11 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                         </div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="tabular text-[24px] leading-none font-bold tracking-[-0.03em] text-ink">
-                            {data.count}
+                            <AnimatedMetric
+                              value={data.count}
+                              immediate
+                              delay={introOffset + 0.3}
+                            />
                           </span>
                           <span className="tabular text-[11.5px] font-semibold text-positive-ink">
                             {data.countDelta}
@@ -224,7 +269,11 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                         </div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="tabular text-[24px] leading-none font-bold tracking-[-0.03em] text-ink">
-                            {data.positiveLabel}
+                            <AnimatedMetric
+                              value={data.positiveLabel}
+                              immediate
+                              delay={introOffset + 0.35}
+                            />
                           </span>
                           <span className="tabular text-[11.5px] font-semibold text-positive-ink">
                             {data.positiveCount}
@@ -239,7 +288,11 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                         </div>
                         <div className="flex items-baseline gap-1.5">
                           <span className="tabular text-[24px] leading-none font-bold tracking-[-0.03em] text-ink">
-                            {data.fix}
+                            <AnimatedMetric
+                              value={data.fix}
+                              immediate
+                              delay={introOffset + 0.4}
+                            />
                           </span>
                           <span className="tabular text-[11.5px] font-semibold text-negative">
                             {data.fixCount}
@@ -274,7 +327,11 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                               animate={{
                                 strokeDasharray: `${data.positive} ${100 - data.positive}`,
                               }}
-                              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                              transition={{
+                                duration: 0.85,
+                                delay: introOffset + 0.26,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
                             />
                             <text
                               x="21"
@@ -324,13 +381,23 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
                                 </span>
                                 <span>{theme.label}</span>
                               </span>
-                              <span className="tabular font-semibold text-ink">{theme.pct}</span>
+                              <span className="tabular font-semibold text-ink">
+                                <AnimatedMetric
+                                  value={theme.pct}
+                                  immediate
+                                  delay={introOffset + 0.32 + idx * 0.08}
+                                />
+                              </span>
                             </div>
                             <div className="h-[7px] w-full overflow-hidden rounded-full bg-[#f2f2f7]">
                               <motion.div
                                 initial={{ width: 0 }}
                                 animate={{ width: theme.width }}
-                                transition={{ duration: 0.7, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                                transition={{
+                                  duration: 0.78,
+                                  delay: introOffset + 0.32 + idx * 0.08,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
                                 className="h-full rounded-full bg-brand"
                               />
                             </div>

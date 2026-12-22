@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, AnimatePresence, motion } from "motion/react";
 import { Header } from "@/components/header";
 import { HeroSection } from "@/components/hero-section";
@@ -9,9 +9,16 @@ import { StoryStudioSection } from "@/components/story-studio";
 import { BusinessesSection } from "@/components/businesses-section";
 import { FaqSection } from "@/components/faq-section";
 import { ShopLookupCta } from "@/components/shop-lookup-cta";
-import { PreviewModal } from "@/components/preview-modal";
 import { Footer } from "@/components/footer";
 import { VERTICALS, type ShopListing, type VerticalKey } from "@/lib/sayso-data";
+
+// Lazy-load non-critical chunks (avatar engine + ajv schema validator, and modal) to keep initial TTI fast.
+const CompanionBot = lazy(() =>
+  import("@/components/companion-bot").then((m) => ({ default: m.CompanionBot })),
+);
+const PreviewModal = lazy(() =>
+  import("@/components/preview-modal").then((m) => ({ default: m.PreviewModal })),
+);
 
 export function App() {
   const [activeVertical, setActiveVertical] = useState<VerticalKey>("cafe");
@@ -101,11 +108,19 @@ export function App() {
 
       <Footer />
 
-      <PreviewModal
-        listing={modalListing}
-        onClose={handleCloseModal}
-        onOpenStudio={handleOpenStudioFromModal}
-      />
+      <Suspense fallback={null}>
+        <CompanionBot hidden={modalListing !== null} />
+      </Suspense>
+
+      {modalListing !== null && (
+        <Suspense fallback={null}>
+          <PreviewModal
+            listing={modalListing}
+            onClose={handleCloseModal}
+            onOpenStudio={handleOpenStudioFromModal}
+          />
+        </Suspense>
+      )}
 
       <AnimatePresence>
         {toast && (
@@ -116,7 +131,7 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-ink/92 px-5 py-3 text-[14px] font-semibold whitespace-nowrap text-white shadow-[0_18px_40px_-12px_rgba(17,17,19,0.45)] backdrop-blur-xl md:bottom-7"
+            className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-ink/92 px-5 py-3 text-[14px] font-semibold whitespace-nowrap text-white shadow-[0_18px_40px_-12px_rgba(17,17,19,0.45)] backdrop-blur-md md:bottom-7"
           >
             {toast}
           </motion.div>

@@ -1,5 +1,8 @@
 import { memo, useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NAV_LINKS = [
   { href: "#sentiment", label: "Sentiment" },
@@ -20,40 +23,53 @@ export const Header = memo(function Header() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-50 w-full px-[clamp(16px,4vw,32px)] pt-3">
-      <nav
+      {/* Animate GPU-only transform/opacity instead of maxWidth to avoid 60fps load layout thrashing */}
+      <motion.nav
         aria-label="Main navigation"
+        initial={{ opacity: 0, y: -10, scaleX: 0.94 }}
+        animate={{ opacity: 1, y: 0, scaleX: 1 }}
+        transition={{ duration: 0.55, ease: EASE }}
         className={cn(
-          "pointer-events-auto mx-auto flex min-h-[54px] max-w-[1160px] items-center justify-between gap-3 rounded-full border border-white/95 py-1.5 pr-2 pl-3 transition-all duration-200 md:min-h-[58px] md:gap-4 md:py-[7px] md:pr-[9px] md:pl-3.5",
+          "pointer-events-auto mx-auto flex min-h-[54px] w-full max-w-[1160px] items-center justify-between gap-3 overflow-hidden rounded-full border border-white/95 py-1.5 pr-2 pl-3 transition-[background-color,box-shadow,border-color] duration-200 md:min-h-[58px] md:gap-4 md:py-[7px] md:pr-[9px] md:pl-3.5 md:backdrop-blur-[8px]",
           scrolled ? "glass-strong" : "glass",
         )}
       >
-        <a
+        <motion.a
           href="#top"
+          initial={{ opacity: 0, x: -6 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.12, ease: EASE }}
           className="inline-flex shrink-0 items-center gap-2 text-[17px] font-bold tracking-[-0.03em] text-ink md:gap-2.5 md:text-[18px]"
         >
           <img src="/sayso-logo.svg" alt="" width={34} height={30} className="h-[27px] w-[30px] md:h-[30px] md:w-[34px]" />
           <span>SaySo</span>
-        </a>
+        </motion.a>
 
         <div className="hidden items-center gap-1.5 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a
+          {NAV_LINKS.map((link, idx) => (
+            <motion.a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-[14px] font-medium text-ink-secondary transition-colors hover:bg-black/[0.05] hover:text-ink"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, delay: 0.18 + idx * 0.04, ease: EASE }}
+              className="rounded-full px-3.5 py-2 text-[14px] font-medium whitespace-nowrap text-ink-secondary transition-colors hover:bg-black/[0.05] hover:text-ink"
             >
               {link.label}
-            </a>
+            </motion.a>
           ))}
         </div>
 
-        <a
+        <motion.a
           href="#find-shop"
+          initial={{ opacity: 0, x: 6 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.14, ease: EASE }}
           className="btn-bevel-primary inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.012em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.965] md:min-h-[40px] md:px-[18px] md:text-[14px]"
         >
           Find your shop
-        </a>
-      </nav>
+        </motion.a>
+      </motion.nav>
     </header>
   );
 });

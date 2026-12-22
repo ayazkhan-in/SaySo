@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,22 +18,22 @@ interface FloatingReview {
 
 interface ArcRowConfig {
   id: string;
-  path: string;
+  animName: "heroArc1" | "heroArc2" | "heroArc3" | "heroArc4";
   direction: "forward" | "reverse";
   durationSec: number;
   cards: FloatingReview[];
 }
 
 const SIZE_STYLES: Record<CardSize, string> = {
-  compact: "w-[228px] px-4 py-3",
-  medium: "w-[268px] px-4 py-3.5",
-  tall: "w-[280px] px-4.5 py-4",
+  compact: "w-[214px] px-3.5 py-2.5",
+  medium: "w-[244px] px-4 py-3",
+  tall: "w-[258px] px-4 py-3.5",
 };
 
 const ARC_ROWS: ArcRowConfig[] = [
   {
     id: "arc-1",
-    path: "M -340 190 Q 840 -15 2020 190",
+    animName: "heroArc1",
     direction: "forward",
     durationSec: 48,
     cards: [
@@ -83,11 +83,29 @@ const ARC_ROWS: ArcRowConfig[] = [
         size: "medium",
         quote: "Every hand-written staff pick I have taken home has been an instant favorite.",
       },
+      {
+        id: "a1-6",
+        initials: "JB",
+        author: "Jonas B.",
+        rating: "5.0",
+        tone: "positive",
+        size: "compact",
+        quote: "Crispy crust, warm inside.",
+      },
+      {
+        id: "a1-7",
+        initials: "SL",
+        author: "Sana L.",
+        rating: "4.5",
+        tone: "brand",
+        size: "medium",
+        quote: "Front desk called to confirm and got me in ten minutes early.",
+      },
     ],
   },
   {
     id: "arc-2",
-    path: "M -340 400 Q 840 195 2020 400",
+    animName: "heroArc2",
     direction: "reverse",
     durationSec: 56,
     cards: [
@@ -138,11 +156,29 @@ const ARC_ROWS: ArcRowConfig[] = [
         size: "compact",
         quote: "Free kraft gift wrap!",
       },
+      {
+        id: "a2-6",
+        initials: "LM",
+        author: "Leah M.",
+        rating: "5.0",
+        tone: "brand",
+        size: "medium",
+        quote: "Cut looks just as clean six weeks later. Definitely rebooking.",
+      },
+      {
+        id: "a2-7",
+        initials: "KR",
+        author: "Kabir R.",
+        rating: "4.0",
+        tone: "mixed",
+        size: "compact",
+        quote: "Great espresso, cozy booths.",
+      },
     ],
   },
   {
     id: "arc-3",
-    path: "M -340 610 Q 840 405 2020 610",
+    animName: "heroArc3",
     direction: "forward",
     durationSec: 52,
     cards: [
@@ -192,74 +228,147 @@ const ARC_ROWS: ArcRowConfig[] = [
         size: "compact",
         quote: "Makes you put your phone away.",
       },
+      {
+        id: "a3-6",
+        initials: "DM",
+        author: "Dev M.",
+        rating: "5.0",
+        tone: "brand",
+        size: "medium",
+        quote: "Never felt rushed once during the whole consult. Super honest team.",
+      },
+      {
+        id: "a3-7",
+        initials: "IB",
+        author: "Iris B.",
+        rating: "5.0",
+        tone: "positive",
+        size: "compact",
+        quote: "Best neighborhood find.",
+      },
+    ],
+  },
+  {
+    id: "arc-4",
+    animName: "heroArc4",
+    direction: "reverse",
+    durationSec: 58,
+    cards: [
+      {
+        id: "a4-1",
+        initials: "AL",
+        author: "Anita L.",
+        rating: "5.0",
+        tone: "brand",
+        size: "medium",
+        quote: "Booked my trim online in ten seconds and walked right into the chair.",
+      },
+      {
+        id: "a4-2",
+        initials: "MC",
+        author: "Mateo C.",
+        rating: "5.0",
+        tone: "positive",
+        size: "compact",
+        quote: "Cold brew hits every time.",
+      },
+      {
+        id: "a4-3",
+        initials: "JR",
+        author: "Jules R.",
+        rating: "4.5",
+        tone: "positive",
+        size: "tall",
+        quote:
+          "The front desk remembered I prefer morning slots and even sent a quick reminder the evening before. Effortless every visit.",
+      },
+      {
+        id: "a4-4",
+        initials: "SK",
+        author: "Sonia K.",
+        rating: "3.5",
+        tone: "mixed",
+        size: "compact",
+        quote: "Love the candles, wish restocks came sooner.",
+      },
+      {
+        id: "a4-5",
+        initials: "BH",
+        author: "Ben H.",
+        rating: "5.0",
+        tone: "positive",
+        size: "medium",
+        quote: "Clean locker rooms, friendly trainers, and great playlists at dawn.",
+      },
+      {
+        id: "a4-6",
+        initials: "RT",
+        author: "Rina T.",
+        rating: "5.0",
+        tone: "brand",
+        size: "compact",
+        quote: "Always worth the detour.",
+      },
+      {
+        id: "a4-7",
+        initials: "OW",
+        author: "Owen W.",
+        rating: "5.0",
+        tone: "positive",
+        size: "medium",
+        quote: "Honest pricing and zero pressure — my whole family comes here now.",
+      },
     ],
   },
 ];
 
 const TONE_STYLES: Record<Tone, { badge: string; avatar: string; star: string }> = {
   positive: {
-    badge: "bg-positive-bg/90 text-positive-ink",
-    avatar: "bg-positive-bg/90 text-positive-ink",
+    badge: "bg-positive-bg text-positive-ink",
+    avatar: "bg-positive-bg text-positive-ink",
     star: "fill-positive text-positive",
   },
   brand: {
-    badge: "bg-brand-tint/90 text-brand-ink",
-    avatar: "bg-brand-tint/90 text-brand-ink",
+    badge: "bg-brand-tint text-brand-ink",
+    avatar: "bg-brand-tint text-brand-ink",
     star: "fill-brand text-brand",
   },
   mixed: {
-    badge: "bg-mixed-bg/90 text-mixed-ink",
-    avatar: "bg-mixed-bg/90 text-mixed-ink",
+    badge: "bg-mixed-bg text-mixed-ink",
+    avatar: "bg-mixed-bg text-mixed-ink",
     star: "fill-mixed text-mixed",
   },
   negative: {
-    badge: "bg-negative-bg/90 text-negative-ink",
-    avatar: "bg-negative-bg/90 text-negative-ink",
+    badge: "bg-negative-bg text-negative-ink",
+    avatar: "bg-negative-bg text-negative-ink",
     star: "fill-negative text-negative",
   },
 };
 
-const MOBILE_ROW_TOP: FloatingReview[] = [
-  ...ARC_ROWS[0]!.cards,
-  ...ARC_ROWS[0]!.cards,
-];
-const MOBILE_ROW_MID: FloatingReview[] = [
-  ...ARC_ROWS[1]!.cards,
-  ...ARC_ROWS[1]!.cards,
-];
-const MOBILE_ROW_BOTTOM: FloatingReview[] = [
-  ...ARC_ROWS[2]!.cards,
-  ...ARC_ROWS[2]!.cards,
-];
-
-function ReviewCard({ card, compactMobile = false }: { card: FloatingReview; compactMobile?: boolean }) {
+function ReviewCard({ card }: { card: FloatingReview }) {
   const tone = TONE_STYLES[card.tone];
   return (
     <div
       className={cn(
-        "hero-review-card rounded-[20px] border border-black/[0.08] bg-white/92 shadow-[0_12px_28px_-14px_rgba(17,17,19,0.2)]",
-        compactMobile ? "w-[220px] shrink-0 px-3.5 py-2.5" : SIZE_STYLES[card.size],
+        "rounded-[20px] border border-black/[0.08] bg-white/95 shadow-[0_10px_22px_-12px_rgba(17,17,19,0.18)]",
+        SIZE_STYLES[card.size],
       )}
     >
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
-              "inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-tight",
-              compactMobile ? "h-6 w-6 text-[9.5px]" : "h-7 w-7 text-[10.5px]",
+              "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold tracking-tight",
               tone.avatar,
             )}
           >
             {card.initials}
           </span>
-          <span className={cn("truncate font-semibold text-ink/90", compactMobile ? "text-[11px]" : "text-[12px]")}>
-            {card.author}
-          </span>
+          <span className="truncate text-[12px] font-semibold text-ink/90">{card.author}</span>
         </div>
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-semibold",
-            compactMobile ? "text-[10px]" : "text-[10.5px]",
+            "tabular inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
             tone.badge,
           )}
         >
@@ -267,20 +376,37 @@ function ReviewCard({ card, compactMobile = false }: { card: FloatingReview; com
           {card.rating}
         </span>
       </div>
-      <p
-        className={cn(
-          "font-medium text-ink-secondary/90",
-          compactMobile ? "line-clamp-2 text-[11.5px] leading-[1.38]" : "text-[12.5px] leading-[1.44]",
-        )}
-      >
+      <p className="text-[12.5px] leading-[1.44] font-medium text-ink-secondary/95">
         “{card.quote}”
       </p>
     </div>
   );
 }
 
-export const HeroReviewBackdrop = memo(function HeroReviewBackdrop() {
+interface HeroReviewBackdropProps {
+  /** Plays the full-screen arched review stream as a splash, then clears the center. */
+  playSplash: boolean;
+}
+
+export const HeroReviewBackdrop = memo(function HeroReviewBackdrop({
+  playSplash,
+}: HeroReviewBackdropProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -292,69 +418,34 @@ export const HeroReviewBackdrop = memo(function HeroReviewBackdrop() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+      className={cn(
+        "pointer-events-none absolute inset-0 z-0 hidden overflow-hidden select-none md:block",
+        !inView && "hero-arc-paused",
+      )}
     >
-      {/* Phone-first dense drifting review bands (always populated & unmistakably visible on mobile) */}
-      <div className="absolute inset-0 flex flex-col justify-between pt-3 pb-6 opacity-[0.68] md:hidden">
-        <div className="marquee-mask -rotate-2 overflow-hidden py-1">
-          <div className="hero-mobile-track-left flex gap-3 pr-3">
-            {MOBILE_ROW_TOP.map((card, idx) => (
-              <ReviewCard key={`mt-${card.id}-${idx}`} card={card} compactMobile />
-            ))}
-          </div>
-        </div>
-
-        <div className="marquee-mask mt-4 rotate-[1.5deg] overflow-hidden py-1">
-          <div className="hero-mobile-track-right flex gap-3 pr-3">
-            {MOBILE_ROW_MID.map((card, idx) => (
-              <ReviewCard key={`mm-${card.id}-${idx}`} card={card} compactMobile />
-            ))}
-          </div>
-        </div>
-
-        <div className="marquee-mask -rotate-[1.5deg] overflow-hidden py-1">
-          <div className="hero-mobile-track-left flex gap-3 pr-3">
-            {MOBILE_ROW_BOTTOM.map((card, idx) => (
-              <ReviewCard key={`mb-${card.id}-${idx}`} card={card} compactMobile />
-            ))}
-          </div>
-        </div>
-
-        <div className="marquee-mask rotate-2 overflow-hidden py-1">
-          <div className="hero-mobile-track-right flex gap-3 pr-3">
-            {MOBILE_ROW_TOP.map((card, idx) => (
-              <ReviewCard key={`mb2-${card.id}-${idx}`} card={card} compactMobile />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop arched offset-path streams */}
+      {/* Curved arched offset-path review streams (full opacity around the edges) */}
       <motion.div
         style={{ y: parallaxY }}
-        className="absolute inset-y-0 left-1/2 hidden h-full w-[1680px] -translate-x-1/2 items-center md:flex"
+        className="absolute inset-y-0 left-1/2 flex h-full w-[1680px] -translate-x-1/2 items-center"
       >
-        <div className="relative h-[740px] w-[1680px] shrink-0">
+        <div className="relative h-[860px] w-[1680px] shrink-0">
           {ARC_ROWS.map((row, rowIdx) => {
-            const animName =
-              row.direction === "forward" ? "heroArcForward" : "heroArcReverse";
-
             return (
               <div
                 key={row.id}
-                className="hero-arc-row absolute inset-0"
-                style={{ animationDelay: `${rowIdx * 90}ms` }}
+                className={playSplash ? "hero-arc-row absolute inset-0" : "absolute inset-0"}
+                style={playSplash ? { animationDelay: `${rowIdx * 80}ms` } : undefined}
               >
                 {row.cards.map((card, cardIdx) => {
                   const negativeDelay = -(row.durationSec / row.cards.length) * cardIdx;
 
                   return (
                     <div
-                      key={card.id}
+                      key={`${row.id}-${row.cards.length}-${card.id}`}
                       className="hero-arc-item"
                       style={{
-                        offsetPath: `path("${row.path}")`,
-                        animationName: animName,
+                        animationName: row.animName,
+                        animationDirection: row.direction === "reverse" ? "reverse" : "normal",
                         animationDuration: `${row.durationSec}s`,
                         animationDelay: `${negativeDelay}s`,
                       }}
@@ -369,41 +460,41 @@ export const HeroReviewBackdrop = memo(function HeroReviewBackdrop() {
         </div>
       </motion.div>
 
-      {/* Targeted readability scrim right behind hero copy — keeps cards clearly visible around it */}
-      <div
-        className="absolute inset-0 md:hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 96% 24% at 50% 13%, rgba(244,245,248,0.95) 0%, rgba(244,245,248,0.82) 55%, rgba(244,245,248,0) 100%)",
+      {/* Center clearing scrim: stays hidden during the splash, then clears the full middle column so cards only appear along the outer edges */}
+      <motion.div
+        initial={playSplash ? { opacity: 0, scaleX: 0.86 } : { opacity: 1, scaleX: 1 }}
+        animate={{ opacity: 1, scaleX: 1 }}
+        transition={{
+          duration: 0.72,
+          delay: playSplash ? 0.92 : 0,
+          ease: [0.22, 1, 0.36, 1],
         }}
-      />
-      <div
-        className="absolute inset-0 hidden md:block lg:hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 72% 40% at 50% 26%, rgba(244,245,248,0.88) 0%, rgba(244,245,248,0.58) 55%, rgba(244,245,248,0) 100%)",
-        }}
-      />
-      <div
-        className="hidden lg:block absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 42% 52% at 28% 48%, rgba(244,245,248,0.96) 0%, rgba(244,245,248,0.78) 54%, rgba(244,245,248,0) 100%)",
-        }}
-      />
+        className="absolute inset-0 origin-center"
+      >
+        {/* Tablet stacked layout */}
+        <div
+          className="absolute inset-0 lg:hidden"
+          style={{
+            background:
+              "linear-gradient(to right, rgba(244,245,248,0) 0%, rgba(244,245,248,0) 8%, #f4f5f8 18%, #f4f5f8 82%, rgba(244,245,248,0) 92%, rgba(244,245,248,0) 100%)",
+          }}
+        />
+        {/* Desktop split layout: clears the middle column with an extended soft fade on the right side of the phone (pure gradient, zero per-frame blur pass) */}
+        <div
+          className="absolute inset-0 hidden lg:block"
+          style={{
+            background:
+              "linear-gradient(to right, rgba(244,245,248,0) 0%, rgba(244,245,248,0) calc(50% - 624px), #f4f5f8 calc(50% - 556px), #f4f5f8 calc(50% + 564px), rgba(244,245,248,0.88) calc(50% + 602px), rgba(244,245,248,0.52) calc(50% + 644px), rgba(244,245,248,0.18) calc(50% + 682px), rgba(244,245,248,0) calc(50% + 716px), rgba(244,245,248,0) 100%)",
+          }}
+        />
+      </motion.div>
 
-      {/* Soft top & bottom edge fades */}
+      {/* Soft bottom dissolve into page surface */}
       <div
-        className="absolute inset-x-0 top-0 h-16"
-        style={{
-          background: "linear-gradient(to bottom, rgba(244,245,248,0.8) 0%, transparent 100%)",
-        }}
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 h-24"
+        className="absolute inset-x-0 bottom-0 h-20"
         style={{
           background:
-            "linear-gradient(to top, #f4f5f8 0%, rgba(244,245,248,0.6) 52%, transparent 100%)",
+            "linear-gradient(to top, #f4f5f8 0%, rgba(244,245,248,0.65) 48%, transparent 100%)",
         }}
       />
     </div>

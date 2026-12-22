@@ -326,7 +326,7 @@ export async function analyzeReviewBatch(reviews: ReviewInput[]): Promise<Review
   if (reviews.length === 0) return [];
 
   const apiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
-  const model = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-2.5-flash";
+  const model = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-3.5-flash-lite";
 
   const results: ReviewAnalysisOutput[] = [];
 

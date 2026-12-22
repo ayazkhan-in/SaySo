@@ -45,8 +45,10 @@ function isCanonicalGooglePlaceId(placeId: string): boolean {
     Boolean(placeId) &&
     !placeId.startsWith("demo_") &&
     !placeId.startsWith("osm_") &&
+    !placeId.startsWith("gsearch_") &&
     !placeId.startsWith("manual_") &&
     !placeId.startsWith("maps_url_") &&
+    !placeId.startsWith("maps_cid_") &&
     !placeId.startsWith("maps_")
   );
 }

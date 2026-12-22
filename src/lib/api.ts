@@ -294,12 +294,13 @@ export async function searchPlacesLive(
         const list = Array.isArray(payload.suggestions)
           ? (payload.suggestions as PlaceSuggestion[])
           : [];
-        // Trust Edge Function whenever it returns real matches OR when Google/SerpApi succeeded cleanly.
+        // Trust Edge Function whenever it returns real matches OR when Google/SerpApi/Gemini/Maps URL succeeded cleanly.
         if (
           list.length > 0 ||
           (!payload.warning &&
             (payload.source === "google_places" ||
               payload.source === "serpapi" ||
+              payload.source === "gemini_search" ||
               payload.source === "maps_url"))
         ) {
           return {

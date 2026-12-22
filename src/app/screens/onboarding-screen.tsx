@@ -320,72 +320,152 @@ export function OnboardingScreen() {
   const needsAuthGate = backend.supabaseConfigured && !user;
 
   return (
-    <div className="relative flex flex-1 flex-col px-4 pt-4 pb-6">
-      <AnimatePresence mode="wait">
-        {step === 1 && (
-          <motion.section
-            key="onboarding-step-1"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={STEP_TRANSITION}
-            className="flex flex-1 flex-col"
-          >
-            {/* Header */}
-            <header className="flex items-center justify-between gap-3">
-              <a
-                href="/"
-                className="inline-flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.03em] text-ink"
-              >
-                <img src="/sayso-logo.svg" alt="" width={34} height={30} className="h-[30px] w-[34px]" />
-                <span>SaySo</span>
-              </a>
+    <div className="relative flex flex-1 flex-col px-4 pt-4 pb-6 md:px-6 md:pt-6 lg:justify-center lg:px-8 lg:py-10">
+      <div className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
+        {/* Desktop Editorial Brand Column (lg+) */}
+        <aside className="hidden lg:col-span-5 lg:flex lg:flex-col lg:gap-7">
+          <div className="flex items-center justify-between gap-3">
+            <a
+              href="/"
+              className="inline-flex items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.03em] text-ink"
+            >
+              <img src="/sayso-logo.svg" alt="" width={36} height={32} className="h-[32px] w-[36px]" />
+              <span>SaySo</span>
+            </a>
+          </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthError(null);
-                  setAuthMessage(null);
-                  setSignInSheetOpen(true);
-                }}
-                className="btn-bevel-glass inline-flex min-h-[40px] items-center justify-center rounded-full px-5 text-[14px] font-semibold tracking-[-0.01em] transition-transform duration-150 active:scale-[0.96]"
-              >
-                {user ? "Signed in" : "Sign in"}
-              </button>
-            </header>
+          <div>
+            <h1 className="text-[clamp(36px,3.6vw,46px)] leading-[1.04] font-extrabold tracking-[-0.04em] text-ink">
+              Customer reviews,
+              <br />
+              made shareable.
+            </h1>
+            <p className="mt-4 max-w-[380px] text-[16px] leading-[1.52] font-normal text-ink-muted">
+              Connect your Google listing to turn everyday praise into plain-English insights and
+              ready-to-post Instagram Stories.
+            </p>
+          </div>
 
-            {/* Hero Copy */}
-            <div className="mt-7">
-              <h1 className="text-[clamp(30px,8.4vw,38px)] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink">
-                Customer reviews,
-                <br />
-                made shareable.
-              </h1>
-              <p className="mt-3 max-w-[340px] text-[15px] leading-[1.45] font-normal text-ink-muted">
-                Find your Google listing to see plain-English insights and ready-to-post Stories.
+          {/* Review-to-Story Showcase Card */}
+          <div className="glass-strong flex items-center gap-3.5 rounded-[24px] p-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint">
+              <Star className="h-5 w-5 fill-brand text-brand" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-bold tracking-[-0.015em] text-ink">
+                “Best cardamom bun in town!”
+              </p>
+              <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted">
+                Google Review → Instant IG Story
               </p>
             </div>
-
-            {/* Instant Review-to-Story Preview Strip */}
-            <div className="glass mt-6 flex items-center gap-3.5 rounded-[24px] p-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint">
-                <Star className="h-5 w-5 fill-brand text-brand" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14.5px] font-bold tracking-[-0.015em] text-ink">
-                  “Best cardamom bun in town!”
-                </p>
-                <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted">
-                  Google Review → Instant IG Story
-                </p>
-              </div>
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_-8px_rgba(217,38,50,0.65)]">
-                <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
-              </div>
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_-8px_rgba(217,38,50,0.65)]">
+              <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
             </div>
+          </div>
 
-            {/* Search Input */}
-            <form onSubmit={handleExplicitSearch} className="mt-4">
+          {/* Step Indicator */}
+          <div className="flex items-center gap-2 pt-1">
+            {([1, 2, 3] as const).map((s) => {
+              const done = s < step;
+              const current = s === step;
+              return (
+                <div key={s} className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors",
+                      current
+                        ? "bg-brand text-white"
+                        : done
+                          ? "bg-positive-bg text-positive-ink"
+                          : "bg-black/[0.05] text-ink-muted",
+                    )}
+                  >
+                    <span>{s}</span>
+                    <span>{s === 1 ? "Find" : s === 2 ? "Brand" : "Ready"}</span>
+                  </span>
+                  {s < 3 && <span className="h-px w-4 bg-black/[0.1]" aria-hidden="true" />}
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Right Task Stage (Full-screen on mobile, elevated glass card on desktop) */}
+        <div className="flex flex-1 flex-col lg:col-span-7 lg:glass-strong lg:min-h-[540px] lg:flex-none lg:rounded-[32px] lg:p-7 xl:p-8">
+          <AnimatePresence mode="wait">
+            {step === 1 && (
+              <motion.section
+                key="onboarding-step-1"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={STEP_TRANSITION}
+                className="flex flex-1 flex-col"
+              >
+                {/* Header */}
+                <header className="flex items-center justify-between gap-3">
+                  <a
+                    href="/"
+                    className="inline-flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.03em] text-ink lg:hidden"
+                  >
+                    <img src="/sayso-logo.svg" alt="" width={34} height={30} className="h-[30px] w-[34px]" />
+                    <span>SaySo</span>
+                  </a>
+                  <div className="hidden lg:block">
+                    <h2 className="text-[20px] font-bold tracking-[-0.025em] text-ink">
+                      Find your Google listing
+                    </h2>
+                    <p className="mt-0.5 text-[13px] font-medium text-ink-muted">
+                      Search by name & city, or paste a Google Maps URL
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthError(null);
+                      setAuthMessage(null);
+                      setSignInSheetOpen(true);
+                    }}
+                    className="btn-bevel-glass inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full px-5 text-[14px] font-semibold tracking-[-0.01em] transition-transform duration-150 active:scale-[0.96]"
+                  >
+                    {user ? "Signed in" : "Sign in"}
+                  </button>
+                </header>
+
+                {/* Mobile/Tablet Hero Copy */}
+                <div className="mt-7 lg:hidden">
+                  <h1 className="text-[clamp(30px,8.4vw,38px)] leading-[1.05] font-extrabold tracking-[-0.035em] text-ink">
+                    Customer reviews,
+                    <br />
+                    made shareable.
+                  </h1>
+                  <p className="mt-3 max-w-[340px] text-[15px] leading-[1.45] font-normal text-ink-muted">
+                    Find your Google listing to see plain-English insights and ready-to-post Stories.
+                  </p>
+                </div>
+
+                {/* Mobile/Tablet Instant Review-to-Story Preview Strip */}
+                <div className="glass mt-6 flex items-center gap-3.5 rounded-[24px] p-3.5 lg:hidden">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-tint">
+                    <Star className="h-5 w-5 fill-brand text-brand" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14.5px] font-bold tracking-[-0.015em] text-ink">
+                      “Best cardamom bun in town!”
+                    </p>
+                    <p className="mt-0.5 text-[12.5px] font-medium text-ink-muted">
+                      Google Review → Instant IG Story
+                    </p>
+                  </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[0_8px_18px_-8px_rgba(217,38,50,0.65)]">
+                    <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </div>
+                </div>
+
+                {/* Search Input */}
+                <form onSubmit={handleExplicitSearch} className="mt-4 lg:mt-5">
               <label htmlFor="sayso-shop-search" className="sr-only">
                 Search business listing
               </label>
@@ -431,7 +511,9 @@ export function OnboardingScreen() {
                   <span className="text-[14.5px] font-bold tracking-[-0.01em] text-ink">
                     {query.trim().length < 2
                       ? "Sample Listings"
-                      : searchSource === "google_places" || searchSource === "serpapi"
+                      : searchSource === "google_places" ||
+                          searchSource === "serpapi" ||
+                          searchSource === "gemini_search"
                         ? "Google Listings"
                         : searchSource === "maps_url"
                           ? "Google Maps Link"
@@ -992,6 +1074,8 @@ export function OnboardingScreen() {
           </motion.section>
         )}
       </AnimatePresence>
+        </div>
+      </div>
 
       {/* Sign-In Inline Modal Sheet (opened from Step 1 header button) */}
       <AnimatePresence>

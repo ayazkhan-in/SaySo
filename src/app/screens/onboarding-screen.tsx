@@ -512,6 +512,7 @@ export function OnboardingScreen() {
                     {query.trim().length < 2
                       ? "Sample Listings"
                       : searchSource === "google_places" ||
+                          searchSource === "brightdata" ||
                           searchSource === "serpapi" ||
                           searchSource === "gemini_search"
                         ? "Google Listings"

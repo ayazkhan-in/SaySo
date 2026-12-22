@@ -1,7 +1,15 @@
+import { createAdminClient } from "../_shared/supabase.ts";
 import { errorResponse, handleCors, jsonResponse } from "../_shared/cors.ts";
 
 type BusinessCategory = "cafe" | "salon" | "clinic" | "gym" | "retail";
-type PlaceSource = "google_places" | "serpapi" | "gemini_search" | "osm" | "maps_url" | "demo";
+type PlaceSource =
+  | "google_places"
+  | "serpapi"
+  | "brightdata"
+  | "gemini_search"
+  | "osm"
+  | "maps_url"
+  | "demo";
 
 interface PlaceSuggestion {
   place_id: string;
@@ -16,13 +24,17 @@ interface PlaceSuggestion {
   data_id?: string;
 }
 
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const MEMORY_CACHE_TTL_MS = 10 * 60 * 1000;
+const DB_CACHE_TTL_DAYS = 14;
+
 const searchCache = new Map<
   string,
   { expiresAt: number; payload: { suggestions: PlaceSuggestion[]; source: PlaceSource } }
 >();
 
-function getCached(
+let cachedBrightDataZone: { name: string; type: string; expiresAt: number } | null = null;
+
+function getMemCached(
   key: string,
 ): { suggestions: PlaceSuggestion[]; source: PlaceSource } | null {
   const hit = searchCache.get(key);
@@ -34,15 +46,61 @@ function getCached(
   return hit.payload;
 }
 
-function setCached(
+function setMemCached(
   key: string,
   payload: { suggestions: PlaceSuggestion[]; source: PlaceSource },
 ): void {
-  if (searchCache.size > 200) {
+  if (searchCache.size > 250) {
     const firstKey = searchCache.keys().next().value;
     if (firstKey) searchCache.delete(firstKey);
   }
-  searchCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, payload });
+  searchCache.set(key, { expiresAt: Date.now() + MEMORY_CACHE_TTL_MS, payload });
+}
+
+async function getDbCached(
+  cacheKey: string,
+): Promise<{ suggestions: PlaceSuggestion[]; source: PlaceSource } | null> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("place_search_cache")
+      .select("suggestions, source, expires_at")
+      .eq("cache_key", cacheKey)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (error || !data || !Array.isArray(data.suggestions)) return null;
+    return {
+      suggestions: data.suggestions as PlaceSuggestion[],
+      source: String(data.source) as PlaceSource,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function setDbCached(
+  cacheKey: string,
+  query: string,
+  payload: { suggestions: PlaceSuggestion[]; source: PlaceSource },
+): Promise<void> {
+  if (payload.suggestions.length === 0) return;
+  try {
+    const admin = createAdminClient();
+    const expiresAt = new Date(Date.now() + DB_CACHE_TTL_DAYS * 86_400_000).toISOString();
+    await admin.from("place_search_cache").upsert(
+      {
+        cache_key: cacheKey,
+        query,
+        source: payload.source,
+        suggestions: payload.suggestions,
+        expires_at: expiresAt,
+      },
+      { onConflict: "cache_key" },
+    );
+  } catch {
+    // Non-fatal if cache table hasn't been created yet.
+  }
 }
 
 function inferCategory(types: string[] | undefined, name = ""): BusinessCategory {
@@ -187,7 +245,6 @@ function extractPlaceFromResolvedUrl(resolvedUrl: string): PlaceSuggestion | nul
       rawLabel = queryParam.replace(/\+/g, " ").trim();
     }
 
-    // Handle cid= or ftid= fallback if present
     const cid = url.searchParams.get("cid");
     if (!rawLabel && !placeIdParam && !cid) return null;
 
@@ -202,7 +259,10 @@ function extractPlaceFromResolvedUrl(resolvedUrl: string): PlaceSuggestion | nul
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_|_$/g, "")
         .slice(0, 48) || "place";
-    const parsed = parseLocationParts(undefined, address === "Linked from Google Maps" ? cleanLabel : address);
+    const parsed = parseLocationParts(
+      undefined,
+      address === "Linked from Google Maps" ? cleanLabel : address,
+    );
 
     return {
       place_id: placeIdParam || (cid ? `maps_cid_${cid}` : `maps_url_${slug}`),
@@ -220,165 +280,208 @@ function extractPlaceFromResolvedUrl(resolvedUrl: string): PlaceSuggestion | nul
   }
 }
 
-async function parseGoogleMapsUrlAsync(
-  raw: string,
-  geminiKey?: string,
-): Promise<PlaceSuggestion | null> {
-  const trimmed = raw.trim();
-  if (!looksLikeMapsUrl(trimmed)) return null;
-
-  let resolved = trimmed;
-  if (isShortMapsUrl(trimmed)) {
-    resolved = await resolveShortMapsUrl(trimmed);
+async function resolveBrightDataZone(
+  apiKey: string,
+): Promise<{ name: string; type: string } | null> {
+  const configured = Deno.env.get("BRIGHTDATA_SERP_ZONE")?.trim();
+  if (configured) {
+    return { name: configured, type: "serp" };
   }
 
-  let parsed = extractPlaceFromResolvedUrl(resolved);
-
-  // If we extracted a real name AND Gemini is available, try enriching rating/address/review_count
-  if (parsed && geminiKey && parsed.name !== "Google Maps Listing") {
-    try {
-      const query = [parsed.name, parsed.address !== "Linked from Google Maps" ? parsed.address : ""]
-        .filter(Boolean)
-        .join(", ");
-      const enriched = await searchGeminiGoogleMaps(query, geminiKey);
-      if (enriched.length > 0 && enriched[0]) {
-        const match = enriched[0];
-        return {
-          ...parsed,
-          name: match.name || parsed.name,
-          address: match.address || parsed.address,
-          ...(match.locality ? { locality: match.locality } : {}),
-          ...(match.city ? { city: match.city } : {}),
-          category: match.category ?? parsed.category,
-          rating: match.rating ?? null,
-          review_count: match.review_count ?? null,
-          source: "maps_url",
-        };
-      }
-    } catch {
-      // Keep the parsed URL suggestion cleanly.
-    }
+  if (cachedBrightDataZone && Date.now() < cachedBrightDataZone.expiresAt) {
+    return { name: cachedBrightDataZone.name, type: cachedBrightDataZone.type };
   }
 
-  // Last resort for opaque share.google links: ask Gemini to identify the place behind the URL
-  if (!parsed && geminiKey) {
-    try {
-      const enriched = await searchGeminiGoogleMaps(trimmed, geminiKey);
-      if (enriched.length > 0 && enriched[0]) {
-        return { ...enriched[0], source: "maps_url" };
-      }
-    } catch {
-      // Fall through.
-    }
+  const res = await fetch("https://api.brightdata.com/zone/get_active_zones", {
+    headers: { Authorization: `Bearer ${apiKey}` },
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Bright Data zones HTTP ${res.status}: ${errText.slice(0, 140)}`);
   }
 
-  return parsed;
+  const zones = await res.json();
+  if (!Array.isArray(zones)) return null;
+
+  // Prefer SERP API zone first, then Web Unlocker zone
+  const preferred =
+    zones.find((z: Record<string, unknown>) =>
+      String(z.type ?? "").toLowerCase().includes("serp"),
+    ) ??
+    zones.find((z: Record<string, unknown>) =>
+      String(z.name ?? "").toLowerCase().includes("serp"),
+    ) ??
+    zones.find((z: Record<string, unknown>) =>
+      String(z.type ?? "").toLowerCase().includes("unblocker"),
+    ) ??
+    zones.find((z: Record<string, unknown>) =>
+      String(z.name ?? "").toLowerCase().includes("unlocker"),
+    );
+
+  if (!preferred || typeof preferred.name !== "string") {
+    return null;
+  }
+
+  const result = {
+    name: preferred.name,
+    type: String(preferred.type ?? "serp"),
+    expiresAt: Date.now() + 30 * 60 * 1000,
+  };
+  cachedBrightDataZone = result;
+  return { name: result.name, type: result.type };
 }
 
-async function searchGeminiGoogleMaps(
+function parseBrightDataSerpJson(payload: unknown): PlaceSuggestion[] {
+  if (!payload || typeof payload !== "object") return [];
+  const data = payload as Record<string, unknown>;
+  const results: PlaceSuggestion[] = [];
+  const seen = new Set<string>();
+
+  const pushCandidate = (raw: Record<string, unknown>) => {
+    const name = String(raw.title ?? raw.name ?? "").trim();
+    if (!name) return;
+
+    const address = String(raw.address ?? raw.location ?? raw.subtitle ?? "").trim();
+    const key = `${name.toLowerCase()}|${address.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    const parsed = parseLocationParts(undefined, address);
+    const typeStr = [
+      typeof raw.category === "string" ? raw.category : "",
+      typeof raw.type === "string" ? raw.type : "",
+      ...(Array.isArray(raw.types) ? raw.types.map(String) : []),
+    ].filter(Boolean);
+
+    const ratingVal = Number(raw.rating);
+    const rating =
+      Number.isFinite(ratingVal) && ratingVal >= 1 && ratingVal <= 5
+        ? Math.round(ratingVal * 10) / 10
+        : null;
+
+    const revRaw = raw.reviews_cnt ?? raw.reviews ?? raw.review_count;
+    const revVal =
+      typeof revRaw === "string"
+        ? Number(revRaw.replace(/[^0-9]/g, ""))
+        : Number(revRaw);
+    const reviewCount = Number.isFinite(revVal) && revVal > 0 ? Math.round(revVal) : null;
+
+    const cid = typeof raw.cid === "string" || typeof raw.cid === "number" ? String(raw.cid) : "";
+    const fid = typeof raw.fid === "string" ? raw.fid : "";
+    const pid =
+      typeof raw.place_id === "string" && raw.place_id
+        ? raw.place_id
+        : cid
+          ? `maps_cid_${cid}`
+          : fid
+            ? `maps_fid_${fid}`
+            : `bd_${`${name}_${address}`.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 52)}`;
+
+    results.push({
+      place_id: pid,
+      ...(fid ? { data_id: fid } : {}),
+      name,
+      address: address || "Google Listing",
+      ...(parsed.locality ? { locality: parsed.locality } : {}),
+      ...(parsed.city ? { city: parsed.city } : {}),
+      category: inferCategory(typeStr, name),
+      rating,
+      review_count: reviewCount,
+      source: "brightdata",
+    });
+  };
+
+  // 1. Snack pack / local pack (multiple matching local businesses)
+  for (const field of ["snack_pack", "local_results", "places", "results"]) {
+    const arr = data[field];
+    if (Array.isArray(arr)) {
+      for (const item of arr) {
+        if (item && typeof item === "object") pushCandidate(item as Record<string, unknown>);
+      }
+    }
+  }
+
+  // 2. Knowledge panel (exact single business match on Google!)
+  const knowledge = data.knowledge;
+  if (knowledge && typeof knowledge === "object") {
+    const k = knowledge as Record<string, unknown>;
+    if (k.title || k.name) {
+      pushCandidate({
+        ...k,
+        category: k.subtitle ?? k.category ?? k.type,
+        reviews_cnt: k.reviews_cnt ?? k.rating_count ?? k.reviews,
+      });
+    }
+  }
+
+  return results.slice(0, 6);
+}
+
+async function searchBrightDataMaps(
   query: string,
   apiKey: string,
-): Promise<PlaceSuggestion[]> {
-  const model = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-3.5-flash-lite";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+): Promise<{ suggestions: PlaceSuggestion[]; note?: string }> {
+  const zone = await resolveBrightDataZone(apiKey);
+  if (!zone) {
+    return {
+      suggestions: [],
+      note: "no_serp_zone",
+    };
+  }
 
-  const prompt = [
-    `Find real local businesses matching this search query on Google Maps / Google Search: "${query}".`,
-    `Return ONLY a valid JSON array (no markdown fences, no commentary) of up to 5 real matching businesses.`,
-    `Each object MUST have these exact keys:`,
-    `- "name": exact business name string`,
-    `- "address": full street/area address string`,
-    `- "locality": neighborhood/area string or null`,
-    `- "city": city string or null`,
-    `- "category": one of "cafe", "salon", "clinic", "gym", "retail"`,
-    `- "rating": Google star rating number (e.g. 4.6) or null if unknown`,
-    `- "review_count": approximate Google review count integer or null if unknown`,
-    `If no real matching business is found, return []. Do not invent fake businesses.`,
-  ].join("\n");
-
-  const res = await fetch(endpoint, {
+  const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&hl=en&brd_json=1`;
+  const res = await fetch("https://api.brightdata.com/request", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        temperature: 0.1,
-      },
+      zone: zone.name,
+      url: googleUrl,
+      format: "raw",
     }),
   });
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 180)}`);
+    throw new Error(`Bright Data SERP HTTP ${res.status}: ${errText.slice(0, 180)}`);
   }
 
-  const data = await res.json();
-  const candidate = data?.candidates?.[0];
-  const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
-  const rawText = parts
-    .map((p: Record<string, unknown>) => (typeof p.text === "string" ? p.text : ""))
-    .join("\n")
-    .trim();
-
-  if (!rawText) return [];
-
-  // Extract JSON array even if wrapped in markdown fences
-  const cleaned = rawText
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/```\s*$/i, "")
-    .trim();
-
-  const startIdx = cleaned.indexOf("[");
-  const endIdx = cleaned.lastIndexOf("]");
-  if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) return [];
-
-  const parsedArr = JSON.parse(cleaned.slice(startIdx, endIdx + 1));
-  if (!Array.isArray(parsedArr)) return [];
-
-  const allowedCats = new Set<BusinessCategory>(["cafe", "salon", "clinic", "gym", "retail"]);
-  const results: PlaceSuggestion[] = [];
-
-  for (const item of parsedArr.slice(0, 5)) {
-    if (!item || typeof item !== "object") continue;
-    const obj = item as Record<string, unknown>;
-    const name = String(obj.name ?? "").trim();
-    if (!name) continue;
-    const address = String(obj.address ?? "").trim() || "Local Business";
-    const locality =
-      typeof obj.locality === "string" && obj.locality.trim() ? obj.locality.trim() : undefined;
-    const city = typeof obj.city === "string" && obj.city.trim() ? obj.city.trim() : undefined;
-    const rawCat = String(obj.category ?? "").toLowerCase() as BusinessCategory;
-    const category = allowedCats.has(rawCat) ? rawCat : inferCategory([], `${name} ${address}`);
-    const rating =
-      typeof obj.rating === "number" && obj.rating >= 1 && obj.rating <= 5
-        ? Math.round(obj.rating * 10) / 10
-        : null;
-    const reviewCount =
-      typeof obj.review_count === "number" && obj.review_count >= 0
-        ? Math.round(obj.review_count)
-        : null;
-    const slug = `${name}_${city ?? address}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "_")
-      .replace(/^_|_$/g, "")
-      .slice(0, 56);
-
-    results.push({
-      place_id: `gsearch_${slug || results.length}`,
-      name,
-      address,
-      ...(locality ? { locality } : {}),
-      ...(city ? { city } : {}),
-      category,
-      rating,
-      review_count: reviewCount,
-      source: "gemini_search",
-    });
+  const rawText = await res.text();
+  try {
+    const json = JSON.parse(rawText);
+    const parsed = parseBrightDataSerpJson(json);
+    if (parsed.length > 0) return { suggestions: parsed };
+  } catch {
+    // Response wasn't JSON (e.g. Web Unlocker HTML instead of SERP brd_json=1)
   }
 
-  return results;
+  // Also try Google Maps search JSON if Google Search returned no local pack
+  const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(query)}?hl=en&brd_json=1`;
+  const mapsRes = await fetch("https://api.brightdata.com/request", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      zone: zone.name,
+      url: mapsUrl,
+      format: "raw",
+    }),
+  });
+
+  if (!mapsRes.ok) {
+    return { suggestions: [] };
+  }
+  const mapsText = await mapsRes.text();
+  try {
+    const mapsJson = JSON.parse(mapsText);
+    return { suggestions: parseBrightDataSerpJson(mapsJson) };
+  } catch {
+    return { suggestions: [] };
+  }
 }
 
 async function fetchPlaceDetails(
@@ -662,11 +765,10 @@ Deno.serve(async (req) => {
     }
 
     const googleKey = Deno.env.get("GOOGLE_PLACES_API_KEY")?.trim();
+    const brightDataKey = Deno.env.get("BRIGHTDATA_API_KEY")?.trim();
     const serpapiKey = Deno.env.get("SERPAPI_API_KEY")?.trim();
-    const geminiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
-    const hasGoogleSearch = Boolean(googleKey || serpapiKey || geminiKey);
+    const hasGoogleSearch = Boolean(googleKey || brightDataKey || serpapiKey);
 
-    // Optional single Place Details lookup (Google Places API only)
     if (placeId) {
       if (!googleKey) {
         return errorResponse("Place details require GOOGLE_PLACES_API_KEY", 400);
@@ -682,14 +784,18 @@ Deno.serve(async (req) => {
     if (trimmed.length < 2) {
       return jsonResponse({
         suggestions: [],
-        source: googleKey ? "google_places" : geminiKey ? "gemini_search" : "osm",
+        source: googleKey ? "google_places" : brightDataKey ? "brightdata" : "osm",
         hasGoogleSearch,
       });
     }
 
-    // Direct Google Maps link paste (including short maps.app.goo.gl / goo.gl / share.google links!)
+    // 1. Direct Google Maps URL paste (including short maps.app.goo.gl / goo.gl / share.google links)
     if (looksLikeMapsUrl(trimmed)) {
-      const mapsUrlPlace = await parseGoogleMapsUrlAsync(trimmed, geminiKey);
+      let resolved = trimmed;
+      if (isShortMapsUrl(trimmed)) {
+        resolved = await resolveShortMapsUrl(trimmed);
+      }
+      const mapsUrlPlace = extractPlaceFromResolvedUrl(resolved);
       return jsonResponse({
         suggestions: mapsUrlPlace ? [mapsUrlPlace] : [],
         source: "maps_url",
@@ -698,16 +804,18 @@ Deno.serve(async (req) => {
     }
 
     const cacheKey = `${mode}:${trimmed.toLowerCase()}`;
-    const cached = getCached(cacheKey);
-    if (cached) {
-      return jsonResponse({
-        ...cached,
-        hasGoogleSearch,
-        cached: true,
-      });
+    const memHit = getMemCached(cacheKey);
+    if (memHit) {
+      return jsonResponse({ ...memHit, hasGoogleSearch, cached: true });
     }
 
-    // Priority 1: Google Places API (New) if configured
+    const dbHit = await getDbCached(cacheKey);
+    if (dbHit) {
+      setMemCached(cacheKey, dbHit);
+      return jsonResponse({ ...dbHit, hasGoogleSearch, cached: true });
+    }
+
+    // 2. Google Places API (New) if configured
     if (googleKey) {
       try {
         const suggestions = await searchGooglePlaces(
@@ -718,49 +826,55 @@ Deno.serve(async (req) => {
           includeRating,
         );
         const payload = { suggestions, source: "google_places" as const };
-        setCached(cacheKey, payload);
+        setMemCached(cacheKey, payload);
+        await setDbCached(cacheKey, trimmed, payload);
         return jsonResponse({ ...payload, hasGoogleSearch: true });
       } catch (err) {
-        console.error("[places-autocomplete] Google Places failed, falling back:", err);
+        console.error("[places-autocomplete] Google Places failed, cascading:", err);
       }
     }
 
-    // Priority 2: Explicit search mode -> SerpApi or Gemini Google Search Grounding (finds ANY small business!)
-    let geminiError: string | undefined;
+    // 3. Explicit search mode (Find / Enter): Bright Data SERP API (5,000 pooled free/mo) -> SerpApi (250/mo)
+    let brightDataNote: string | undefined;
     if (mode === "search") {
+      if (brightDataKey) {
+        try {
+          const bd = await searchBrightDataMaps(trimmed, brightDataKey);
+          brightDataNote = bd.note;
+          if (bd.suggestions.length > 0) {
+            const payload = { suggestions: bd.suggestions, source: "brightdata" as const };
+            setMemCached(cacheKey, payload);
+            await setDbCached(cacheKey, trimmed, payload);
+            return jsonResponse({ ...payload, hasGoogleSearch: true });
+          }
+        } catch (err) {
+          brightDataNote = err instanceof Error ? err.message.slice(0, 180) : "brightdata_error";
+          console.error("[places-autocomplete] Bright Data search failed:", brightDataNote);
+        }
+      }
+
       if (serpapiKey) {
         try {
           const suggestions = await searchSerpApiMaps(trimmed, serpapiKey);
           if (suggestions.length > 0) {
             const payload = { suggestions, source: "serpapi" as const };
-            setCached(cacheKey, payload);
+            setMemCached(cacheKey, payload);
+            await setDbCached(cacheKey, trimmed, payload);
             return jsonResponse({ ...payload, hasGoogleSearch: true });
           }
         } catch (err) {
-          console.error("[places-autocomplete] SerpApi failed, falling back:", err);
-        }
-      }
-
-      if (geminiKey) {
-        try {
-          const suggestions = await searchGeminiGoogleMaps(trimmed, geminiKey);
-          const payload = { suggestions, source: "gemini_search" as const };
-          setCached(cacheKey, payload);
-          return jsonResponse({ ...payload, hasGoogleSearch: true });
-        } catch (err) {
-          geminiError = err instanceof Error ? err.message : String(err);
-          console.error("[places-autocomplete] Gemini Google Search failed:", geminiError);
+          console.error("[places-autocomplete] SerpApi search failed:", err);
         }
       }
     }
 
-    // Priority 3: Photon / OpenStreetMap — fast zero-cost typing autocomplete
+    // 4. Instant zero-cost typing autocomplete via Photon (OpenStreetMap)
     let osmWarning: string | undefined;
     try {
       const suggestions = await searchPhotonOsm(trimmed);
       if (suggestions.length > 0) {
         const payload = { suggestions, source: "osm" as const };
-        setCached(cacheKey, payload);
+        setMemCached(cacheKey, payload);
         return jsonResponse({ ...payload, hasGoogleSearch });
       }
     } catch (err) {
@@ -768,23 +882,12 @@ Deno.serve(async (req) => {
       osmWarning = "Photon unavailable";
     }
 
-    // Priority 4: Small/local business not in OpenStreetMap (or Photon blocked)? Use Gemini Google Search Grounding!
-    if (geminiKey) {
-      try {
-        const suggestions = await searchGeminiGoogleMaps(trimmed, geminiKey);
-        const payload = { suggestions, source: "gemini_search" as const };
-        setCached(cacheKey, payload);
-        return jsonResponse({ ...payload, hasGoogleSearch: true });
-      } catch (err) {
-        console.error("[places-autocomplete] Gemini fallback failed:", err);
-      }
-    }
-
     return jsonResponse({
       suggestions: [],
-      source: "osm",
+      source: brightDataKey ? "brightdata" : "osm",
       hasGoogleSearch,
       ...(osmWarning ? { warning: osmWarning } : {}),
+      ...(brightDataNote ? { provider_note: brightDataNote } : {}),
     });
   } catch (err) {
     console.error("[places-autocomplete] Unexpected error:", err);

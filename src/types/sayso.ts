@@ -29,7 +29,14 @@ export interface PlaceSuggestion {
   category: BusinessCategory;
   rating: number | null;
   review_count: number | null;
-  source: "google_places" | "serpapi" | "gemini_search" | "osm" | "maps_url" | "demo";
+  source:
+    | "google_places"
+    | "serpapi"
+    | "brightdata"
+    | "gemini_search"
+    | "osm"
+    | "maps_url"
+    | "demo";
   data_id?: string | undefined;
 }
 

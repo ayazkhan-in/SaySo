@@ -2,7 +2,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { BackendModeInfo } from "@/types/sayso";
 
 const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? "";
-const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? "";
+const rawAnonKey =
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+  "";
 
 function isUsableValue(value: string): boolean {
   if (!value) return false;
@@ -38,6 +41,6 @@ export function getBackendMode(): BackendModeInfo {
   return {
     mode: "local_demo",
     supabaseConfigured: false,
-    reason: "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY",
+    reason: "Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY",
   };
 }

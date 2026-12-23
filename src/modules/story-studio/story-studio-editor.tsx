@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlignCenter,
@@ -6,6 +6,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  Droplets,
   Eye,
   EyeOff,
   Film,
@@ -38,6 +39,7 @@ import { renderStudioGifBlob, renderStudioImageBlob, type StudioRenderInput } fr
 import { StudioCanvasPreview } from "./studio-canvas-preview";
 import { STUDIO_THEME_CATEGORIES, STUDIO_THEME_LIST, STUDIO_THEMES } from "./themes";
 import {
+  DEFAULT_LIQUID_GLASS_CONTROLS,
   DEFAULT_STUDIO_CONTROLS,
   STUDIO_ANIMATION_LIST,
   STUDIO_FONT_LIST,
@@ -46,11 +48,17 @@ import {
   type StudioBgPosition,
   type StudioControlsState,
   type StudioLayout,
+  type StudioLiquidGlassControls,
   type StudioOverlayTint,
   type StudioTextTone,
   type StudioThemeCategory,
   type StudioThemeKey,
 } from "./types";
+
+// Lazy-loaded ONLY when user activates Liquid Glass mode (0 bytes & 0 WebGL overhead otherwise)
+const LazyLiquidGlassStage = lazy(() =>
+  import("./liquid-glass-stage").then((m) => ({ default: m.LiquidGlassStage })),
+);
 
 type ControlTab = "themes" | "layout" | "customize" | "animate";
 
@@ -141,6 +149,11 @@ function LayoutMiniIcon({ layout }: { layout: StudioLayout }) {
     >
       {layout === "glass" && (
         <span className="h-5 w-full rounded-[3px] border border-current/40 bg-current/15" />
+      )}
+      {layout === "liquid-glass" && (
+        <span className="relative h-5 w-full overflow-hidden rounded-[4px] border border-current/60 bg-gradient-to-br from-sky-400/35 via-white/25 to-pink-400/30 shadow-inner">
+          <span className="absolute inset-x-0 top-0 h-1.5 bg-white/60" />
+        </span>
       )}
       {layout === "editorial" && (
         <span className="flex w-full flex-col gap-0.5">
@@ -323,6 +336,16 @@ export function StoryStudioEditor() {
     value: StudioControlsState[K],
   ) => {
     setControls((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateLiquidGlass = <K extends keyof StudioLiquidGlassControls>(
+    key: K,
+    value: StudioLiquidGlassControls[K],
+  ) => {
+    setControls((prev) => ({
+      ...prev,
+      liquidGlass: { ...prev.liquidGlass, [key]: value },
+    }));
   };
 
   const activeReview: ReviewRecord | null = useMemo(() => {
@@ -641,12 +664,12 @@ export function StoryStudioEditor() {
               className="pointer-events-none absolute top-1/2 left-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500"
             />
 
-            {/* Top stage bar: Ratio + Safe Zone toggle */}
-            <div className="relative z-10 flex w-full items-center justify-center gap-2">
+            {/* Top stage bar: Ratio + Liquid Glass + Safe Zone toggle (fits cleanly with zero clipping) */}
+            <div className="relative z-10 flex w-full flex-wrap items-center justify-center gap-2">
               <div
                 role="tablist"
                 aria-label="Story aspect ratio"
-                className="grid w-full max-w-[260px] shrink-0 grid-cols-3 gap-1 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)] backdrop-blur-sm"
+                className="grid w-[204px] shrink-0 grid-cols-3 gap-0.5 rounded-full border border-white/90 bg-white/88 p-1 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.16)]"
               >
                 {RATIOS.map((r) => {
                   const selected = ratio === r.key;
@@ -684,6 +707,25 @@ export function StoryStudioEditor() {
                   );
                 })}
               </div>
+              <button
+                type="button"
+                title="Toggle real WebGL Liquid Glass mode"
+                aria-pressed={activeLayout === "liquid-glass"}
+                onClick={() =>
+                  setLayoutOverride(
+                    activeLayout === "liquid-glass" ? activeTheme.defaultLayout : "liquid-glass",
+                  )
+                }
+                className={cn(
+                  "glass-pill inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-colors",
+                  activeLayout === "liquid-glass"
+                    ? "bg-brand-tint text-brand-ink ring-1 ring-brand/25"
+                    : "text-ink-secondary hover:text-ink",
+                )}
+              >
+                <Droplets className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Liquid Glass</span>
+              </button>
               {ratio === "9:16" && (
                 <button
                   type="button"
@@ -706,34 +748,89 @@ export function StoryStudioEditor() {
               )}
             </div>
 
-            {/* Live Pixel-Accurate Canvas Preview */}
+            {/* Live Preview — swaps to real WebGL @ybouane/liquidglass ONLY when enabled */}
             <div className="relative z-10 flex w-full flex-1 items-center justify-center">
-              <StudioCanvasPreview
-                input={renderInput}
-                playing={playing}
-                showSafeZone={controls.showIgSafeZone}
-              />
+              {activeLayout === "liquid-glass" ? (
+                <Suspense
+                  fallback={
+                    <StudioCanvasPreview
+                      input={renderInput}
+                      playing={playing}
+                      showSafeZone={controls.showIgSafeZone}
+                    />
+                  }
+                >
+                  <LazyLiquidGlassStage
+                    input={renderInput}
+                    playing={playing}
+                    showSafeZone={controls.showIgSafeZone}
+                  />
+                </Suspense>
+              ) : (
+                <StudioCanvasPreview
+                  input={renderInput}
+                  playing={playing}
+                  showSafeZone={controls.showIgSafeZone}
+                />
+              )}
             </div>
 
             {/* Bottom stage bar: Active meta + play/pause when animated */}
-            <div className="relative z-10 flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-3 py-1.5 text-[11.5px] font-semibold text-ink shadow-[0_6px_18px_-10px_rgba(17,17,19,0.16)] backdrop-blur-sm">
-              <span>{activeTheme.label}</span>
-              <span className="text-ink-muted">·</span>
-              <span className="capitalize text-ink-secondary">{activeLayout}</span>
-              {hasAnimation && (
-                <>
-                  <span className="text-ink-muted">·</span>
-                  <button
-                    type="button"
-                    onClick={() => setPlaying((p) => !p)}
-                    aria-label={playing ? "Pause animation" : "Play animation"}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold text-white"
-                  >
-                    {playing ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
-                    <span>{playing ? "Live" : "Paused"}</span>
-                  </button>
-                </>
+            <div className="relative z-10 flex w-full flex-col items-center gap-2.5">
+              {/* Quick Depth & Frosting sliders right under the preview when Liquid Glass is active */}
+              {activeLayout === "liquid-glass" && (
+                <div className="glass-pill grid w-full max-w-[332px] grid-cols-2 gap-3 rounded-[20px] px-3.5 py-2.5">
+                  <ControlSlider
+                    label="Depth"
+                    value={controls.liquidGlass.zRadius}
+                    min={6}
+                    max={30}
+                    step={1}
+                    display={`${controls.liquidGlass.zRadius}px`}
+                    onChange={(v) => {
+                      setControls((prev) => ({
+                        ...prev,
+                        liquidGlass: {
+                          ...prev.liquidGlass,
+                          zRadius: v,
+                          refraction: Number((0.2 + ((v - 6) / 24) * 0.75).toFixed(2)),
+                        },
+                      }));
+                    }}
+                  />
+                  <ControlSlider
+                    label="Frosting"
+                    value={controls.liquidGlass.blurAmount}
+                    min={0}
+                    max={0.65}
+                    step={0.01}
+                    display={`${Math.round((controls.liquidGlass.blurAmount / 0.65) * 100)}%`}
+                    onChange={(v) => updateLiquidGlass("blurAmount", v)}
+                  />
+                </div>
               )}
+
+              <div className="flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-3 py-1.5 text-[11.5px] font-semibold text-ink shadow-[0_6px_18px_-10px_rgba(17,17,19,0.16)]">
+                <span>{activeTheme.label}</span>
+                <span className="text-ink-muted">·</span>
+                <span className="capitalize text-ink-secondary">
+                  {activeLayout === "liquid-glass" ? "Liquid Glass" : activeLayout}
+                </span>
+                {hasAnimation && (
+                  <>
+                    <span className="text-ink-muted">·</span>
+                    <button
+                      type="button"
+                      onClick={() => setPlaying((p) => !p)}
+                      aria-label={playing ? "Pause animation" : "Play animation"}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-brand-tint px-2 py-0.5 text-[10.5px] font-bold text-brand-ink"
+                    >
+                      {playing ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
+                      <span>{playing ? "Live" : "Paused"}</span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
@@ -834,8 +931,8 @@ export function StoryStudioEditor() {
                     })}
                   </div>
 
-                  {/* Theme Swatch Grid */}
-                  <div className="grid max-h-[268px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4 xl:grid-cols-5">
+                  {/* Theme Swatch Grid — roomy 4-col desktop grid so full theme names read cleanly */}
+                  <div className="grid max-h-[272px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4">
                     {filteredThemes.map((t) => {
                       const active = t.key === themeKey;
                       const isCustom = t.key === "custom-photo";
@@ -1058,7 +1155,7 @@ export function StoryStudioEditor() {
 
               {activeTab === "layout" && (
                 <div className="flex flex-col gap-4">
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {STUDIO_LAYOUT_LIST.map((item) => {
                       const active = activeLayout === item.key;
                       return (
@@ -1176,6 +1273,128 @@ export function StoryStudioEditor() {
                       </button>
                     )}
                   </div>
+
+                  {/* Real WebGL Liquid Glass Shader Controls (visible only when mode is active) */}
+                  {activeLayout === "liquid-glass" && (
+                    <div className="flex flex-col gap-3 rounded-[18px] border border-brand/15 bg-brand-tint/35 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brand-ink">
+                          <Droplets className="h-3.5 w-3.5" />
+                          <span>Liquid Glass (WebGL)</span>
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateLiquidGlass("floating", !controls.liquidGlass.floating)
+                            }
+                            className={cn(
+                              "cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition-colors",
+                              controls.liquidGlass.floating
+                                ? "bg-brand-tint text-brand-ink ring-1 ring-brand/25"
+                                : "bg-white/80 text-ink-secondary",
+                            )}
+                          >
+                            {controls.liquidGlass.floating ? "Draggable" : "Locked"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateControl("liquidGlass", DEFAULT_LIQUID_GLASS_CONTROLS)
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-semibold text-ink-muted hover:text-ink"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                        <ControlSlider
+                          label="Depth"
+                          value={controls.liquidGlass.zRadius}
+                          min={6}
+                          max={30}
+                          step={1}
+                          display={`${controls.liquidGlass.zRadius}px`}
+                          onChange={(v) => updateLiquidGlass("zRadius", v)}
+                        />
+                        <ControlSlider
+                          label="Frosting"
+                          value={controls.liquidGlass.blurAmount}
+                          min={0}
+                          max={0.65}
+                          step={0.01}
+                          display={`${Math.round((controls.liquidGlass.blurAmount / 0.65) * 100)}%`}
+                          onChange={(v) => updateLiquidGlass("blurAmount", v)}
+                        />
+                        <ControlSlider
+                          label="Refraction"
+                          value={controls.liquidGlass.refraction}
+                          min={0}
+                          max={1.2}
+                          step={0.05}
+                          display={controls.liquidGlass.refraction.toFixed(2)}
+                          onChange={(v) => updateLiquidGlass("refraction", v)}
+                        />
+                        <ControlSlider
+                          label="Chromatic"
+                          value={controls.liquidGlass.chromAberration}
+                          min={0}
+                          max={0.3}
+                          step={0.01}
+                          display={controls.liquidGlass.chromAberration.toFixed(2)}
+                          onChange={(v) => updateLiquidGlass("chromAberration", v)}
+                        />
+                        <ControlSlider
+                          label="Edge glow"
+                          value={controls.liquidGlass.edgeHighlight}
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          display={`${Math.round(controls.liquidGlass.edgeHighlight * 100)}%`}
+                          onChange={(v) => updateLiquidGlass("edgeHighlight", v)}
+                        />
+                        <ControlSlider
+                          label="Specular"
+                          value={controls.liquidGlass.specular}
+                          min={0}
+                          max={0.6}
+                          step={0.02}
+                          display={`${Math.round((controls.liquidGlass.specular / 0.6) * 100)}%`}
+                          onChange={(v) => updateLiquidGlass("specular", v)}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="text-[11px] font-semibold text-ink-secondary">
+                          Lens shape
+                        </span>
+                        <div className="inline-flex items-center gap-1 rounded-full bg-white/80 p-0.5">
+                          {(
+                            [
+                              { v: 0, label: "Pill" },
+                              { v: 1, label: "Dome" },
+                            ] as const
+                          ).map((mode) => (
+                            <button
+                              key={mode.v}
+                              type="button"
+                              onClick={() => updateLiquidGlass("bevelMode", mode.v)}
+                              className={cn(
+                                "cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition-colors",
+                                controls.liquidGlass.bevelMode === mode.v
+                                  ? "bg-brand-tint text-brand-ink"
+                                  : "text-ink-muted hover:text-ink",
+                              )}
+                            >
+                              {mode.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1690,7 +1909,7 @@ export function StoryStudioEditor() {
                       onClick={() => setFormat(fmt)}
                       className={cn(
                         "cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-bold uppercase transition-colors",
-                        format === fmt ? "bg-ink text-white" : "text-ink-muted hover:text-ink",
+                        format === fmt ? "bg-brand-tint text-brand-ink" : "text-ink-muted hover:text-ink",
                       )}
                     >
                       {fmt === "jpeg" ? "JPG" : "PNG"}

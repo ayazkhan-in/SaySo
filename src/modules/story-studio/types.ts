@@ -16,6 +16,7 @@ export type StudioThemeCategory =
 
 export type StudioLayout =
   | "glass"
+  | "liquid-glass"
   | "editorial"
   | "frame"
   | "polaroid"
@@ -114,6 +115,32 @@ export type StudioOverlayTint = "black" | "white" | "warm" | "cool";
 export type StudioTextTone = "auto" | "light" | "dark";
 export type StudioBgPosition = "top" | "center" | "bottom";
 
+export interface StudioLiquidGlassControls {
+  blurAmount: number; // 0 .. 1
+  refraction: number; // 0 .. 1.4
+  chromAberration: number; // 0 .. 0.3
+  edgeHighlight: number; // 0 .. 1
+  specular: number; // 0 .. 1
+  fresnel: number; // 0 .. 1.5
+  tintStrength: number; // 0 .. 0.6
+  zRadius: number; // 10 .. 60
+  bevelMode: 0 | 1; // 0 = biconvex pill, 1 = dome
+  floating: boolean; // drag-to-move card
+}
+
+export const DEFAULT_LIQUID_GLASS_CONTROLS: StudioLiquidGlassControls = {
+  blurAmount: 0.04, // Crisp, clear liquid glass by default (user can frost up to 0.6+)
+  refraction: 0.48, // Natural optical bend without bottom-edge warping
+  chromAberration: 0.06,
+  edgeHighlight: 0.28,
+  specular: 0.16, // Subtle rim gleam — removes harsh white horizontal bar on bottom edge
+  fresnel: 0.65,
+  tintStrength: 0.04,
+  zRadius: 16, // Tight bevel keeps author text cleanly on the flat optical pane
+  bevelMode: 0,
+  floating: true,
+};
+
 export interface StudioControlsState {
   fontPreset: StudioFontPreset;
   fontScale: number; // 0.8 .. 1.25
@@ -150,6 +177,7 @@ export interface StudioControlsState {
   gifQuality: GifQualityPreset;
   showIgSafeZone: boolean;
   polaroidTilt: number; // -4 .. 4 degrees
+  liquidGlass: StudioLiquidGlassControls;
 }
 
 export const DEFAULT_STUDIO_CONTROLS: StudioControlsState = {
@@ -188,6 +216,7 @@ export const DEFAULT_STUDIO_CONTROLS: StudioControlsState = {
   gifQuality: "balanced",
   showIgSafeZone: false,
   polaroidTilt: -1.6,
+  liquidGlass: DEFAULT_LIQUID_GLASS_CONTROLS,
 };
 
 export interface StudioLayoutMeta {
@@ -198,6 +227,7 @@ export interface StudioLayoutMeta {
 
 export const STUDIO_LAYOUT_LIST: StudioLayoutMeta[] = [
   { key: "glass", label: "Glass", hint: "Frosted card" },
+  { key: "liquid-glass", label: "Liquid Glass", hint: "Live WebGL" },
   { key: "editorial", label: "Editorial", hint: "Hero quote" },
   { key: "frame", label: "Frame", hint: "Poster border" },
   { key: "polaroid", label: "Polaroid", hint: "Instant film" },

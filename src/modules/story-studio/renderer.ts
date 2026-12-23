@@ -686,6 +686,70 @@ function drawSaySoBrandMark(
 }
 
 /**
+ * Renders just the backdrop (+ optional animation overlay) onto a canvas.
+ * Used by LiquidGlassStage so the real WebGL @ybouane/liquidglass shader
+ * refracts the exact active theme, custom photo, tint, blur, and animation.
+ */
+export function renderStoryBackdropOnly(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  input: StudioRenderInput,
+  assets: StudioLoadedAssets,
+  progress = 0,
+): void {
+  const controls: StudioControlsState = {
+    ...DEFAULT_STUDIO_CONTROLS,
+    ...input.controls,
+  };
+  const baseTheme = STUDIO_THEMES[input.themeKey] ?? STUDIO_THEMES.aurora;
+  const theme = resolveEffectiveTheme(baseTheme, controls);
+  const starColor = controls.starColorOverride ?? theme.starColor;
+
+  const backdropCanvas = getReusableBackdropCanvas(w, h);
+  const bctx = backdropCanvas.getContext("2d");
+  const bgKey = [
+    "only",
+    w,
+    h,
+    input.themeKey,
+    controls.customBgColor ?? "",
+    controls.customBgImage ? controls.customBgImage.length : 0,
+    assets.bgImage?.src ?? "",
+    controls.bgBlur,
+    controls.bgZoom,
+    controls.bgPosition,
+    controls.overlayTint,
+    controls.overlayDarkness,
+    controls.textTone,
+    controls.grainOverride ? controls.grainAmount : theme.grainOpacity,
+  ].join("|");
+
+  if (bctx) {
+    if (cachedBackdropKey !== bgKey) {
+      bctx.clearRect(0, 0, w, h);
+      drawBackdrop(bctx, w, h, theme, assets.bgImage, controls);
+      cachedBackdropKey = bgKey;
+    }
+    ctx.drawImage(backdropCanvas, 0, 0);
+  } else {
+    drawBackdrop(ctx, w, h, theme, assets.bgImage, controls);
+  }
+
+  if (controls.animation !== "none") {
+    drawAnimationOverlay(
+      ctx,
+      w,
+      h,
+      controls.animation,
+      progress,
+      controls.animationIntensity,
+      starColor,
+    );
+  }
+}
+
+/**
  * Renders a complete story frame at normalized animation progress [0, 1).
  * Used identically for the live animated preview canvas and PNG/JPG/GIF exports.
  */
@@ -865,7 +929,8 @@ export function renderStoryFrame(
   };
 
   // ── 3. Layout Renderers ───────────────────────────────────────────────────
-  if (layout === "glass") {
+  if (layout === "glass" || layout === "liquid-glass") {
+    const isLiquid = layout === "liquid-glass";
     const cardPadX = isCompact ? 50 : 60;
     const cardPadY = isCompact ? 48 : 62;
     const cardW = w - pad * 2;
@@ -930,11 +995,32 @@ export function renderStoryFrame(
     ctx.restore();
 
     ctx.save();
-    ctx.strokeStyle = theme.cardBorder;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = isLiquid ? "rgba(255,255,255,0.68)" : theme.cardBorder;
+    ctx.lineWidth = isLiquid ? 3 : 2.5;
     ctx.beginPath();
     ctx.roundRect(cardX, cardY, cardW, cardH, radius);
     ctx.stroke();
+    if (isLiquid) {
+      // Subtle chromatic liquid-glass Fresnel rim (cyan left / magenta right)
+      const rimGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      rimGrad.addColorStop(0, "rgba(125,211,252,0.58)");
+      rimGrad.addColorStop(0.5, "rgba(255,255,255,0.18)");
+      rimGrad.addColorStop(1, "rgba(244,114,182,0.48)");
+      ctx.strokeStyle = rimGrad;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(cardX + 3, cardY + 3, cardW - 6, cardH - 6, Math.max(6, radius - 3));
+      ctx.stroke();
+
+      // Specular inner top-edge pill reflection
+      const spec = ctx.createLinearGradient(cardX, cardY, cardX, cardY + 72);
+      spec.addColorStop(0, "rgba(255,255,255,0.38)");
+      spec.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = spec;
+      ctx.beginPath();
+      ctx.roundRect(cardX + 6, cardY + 6, cardW - 12, 72, Math.max(8, radius - 6));
+      ctx.fill();
+    }
     ctx.restore();
 
     let cy = cardY + (cardH - contentH) / 2;

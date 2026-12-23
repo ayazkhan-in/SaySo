@@ -2,13 +2,12 @@ import { STORY_THEMES } from "@/lib/story-themes";
 import type { StudioTheme, StudioThemeCategory, StudioThemeKey } from "./types";
 
 export const STUDIO_THEME_CATEGORIES: { key: StudioThemeCategory; label: string }[] = [
-  { key: "all", label: "All (35)" },
-  { key: "seasonal", label: "Seasonal" },
-  { key: "creative", label: "Creative" },
-  { key: "signature", label: "Signature" },
+  { key: "signature", label: "Featured" },
   { key: "nature", label: "Nature" },
-  { key: "gradient", label: "Gradient" },
-  { key: "classic", label: "Classic" },
+  { key: "gradient", label: "Soft" },
+  { key: "creative", label: "Bold" },
+  { key: "seasonal", label: "Seasonal" },
+  { key: "all", label: "All" },
 ];
 
 const EXTRA_THEMES: Record<Exclude<StudioThemeKey, keyof typeof STORY_THEMES>, StudioTheme> = {
@@ -846,31 +845,7 @@ export const STUDIO_THEMES: Record<StudioThemeKey, StudioTheme> = {
 };
 
 export const STUDIO_THEME_LIST: StudioTheme[] = [
-  // Custom photo always first so users find it immediately
-  EXTRA_THEMES["custom-photo"],
-  // Seasonal first so festival themes shine!
-  EXTRA_THEMES["diwali-glow"],
-  EXTRA_THEMES["holi-splash"],
-  EXTRA_THEMES["eid-crescent"],
-  EXTRA_THEMES["christmas-pine"],
-  EXTRA_THEMES["new-year-gala"],
-  EXTRA_THEMES["halloween-mist"],
-  EXTRA_THEMES["valentines-blush"],
-  EXTRA_THEMES["sakura-spring"],
-  EXTRA_THEMES["summer-citrus"],
-  EXTRA_THEMES["autumn-amber"],
-  // Creative
-  EXTRA_THEMES["neon-cyber"],
-  EXTRA_THEMES["y2k-chrome"],
-  EXTRA_THEMES["bauhaus-pop"],
-  EXTRA_THEMES["espresso-roast"],
-  EXTRA_THEMES["terracotta-sun"],
-  EXTRA_THEMES["mint-sorbet"],
-  EXTRA_THEMES["lavender-haze"],
-  EXTRA_THEMES["midnight-gold"],
-  EXTRA_THEMES.blueprint,
-  EXTRA_THEMES.newsprint,
-  // Existing 14
+  // Crisp signature & photo themes FIRST — what business owners see immediately!
   STORY_THEMES.aurora,
   STORY_THEMES.solar,
   STORY_THEMES.ember,
@@ -885,4 +860,28 @@ export const STUDIO_THEME_LIST: StudioTheme[] = [
   STORY_THEMES["matcha-mist"],
   STORY_THEMES["paper-editorial"],
   STORY_THEMES["obsidian-mono"],
+  // Bold & creative
+  EXTRA_THEMES["espresso-roast"],
+  EXTRA_THEMES["terracotta-sun"],
+  EXTRA_THEMES["midnight-gold"],
+  EXTRA_THEMES["lavender-haze"],
+  EXTRA_THEMES["mint-sorbet"],
+  EXTRA_THEMES["y2k-chrome"],
+  EXTRA_THEMES["bauhaus-pop"],
+  EXTRA_THEMES["neon-cyber"],
+  EXTRA_THEMES.blueprint,
+  EXTRA_THEMES.newsprint,
+  // Seasonal & festivals (kept cleanly in Seasonal category, NOT on top!)
+  EXTRA_THEMES["diwali-glow"],
+  EXTRA_THEMES["holi-splash"],
+  EXTRA_THEMES["eid-crescent"],
+  EXTRA_THEMES["christmas-pine"],
+  EXTRA_THEMES["new-year-gala"],
+  EXTRA_THEMES["halloween-mist"],
+  EXTRA_THEMES["valentines-blush"],
+  EXTRA_THEMES["sakura-spring"],
+  EXTRA_THEMES["summer-citrus"],
+  EXTRA_THEMES["autumn-amber"],
+  // Custom photo (also has its own dedicated "+ Photo" trigger button)
+  EXTRA_THEMES["custom-photo"],
 ];

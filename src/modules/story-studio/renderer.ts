@@ -971,19 +971,28 @@ export function renderStoryFrame(
     ctx.restore();
 
     // Frosted glass refraction (uses cached blurred backdrop — zero per-frame blur!)
+    const effectiveBlur = isLiquid
+      ? Math.round((controls.liquidGlass?.blurAmount ?? 0.04) * 58)
+      : controls.cardBlur;
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(cardX, cardY, cardW, cardH, radius);
     ctx.clip();
-    if (bctx && controls.cardBlur > 0) {
-      const blurred = getReusableBlurCanvas(backdropCanvas, w, h, controls.cardBlur, bgKey);
+    if (bctx && effectiveBlur > 0) {
+      const blurred = getReusableBlurCanvas(backdropCanvas, w, h, effectiveBlur, bgKey);
       if (blurred) {
         ctx.drawImage(blurred, 0, 0);
       } else {
         ctx.drawImage(backdropCanvas, 0, 0);
       }
     }
-    ctx.fillStyle = applyAlphaToColor(theme.cardFill, controls.cardOpacity);
+    const effectiveCardFill = isLiquid
+      ? applyAlphaToColor(
+          theme.isDarkCard ? "rgba(18,18,22,0.22)" : "rgba(255,255,255,0.24)",
+          controls.cardOpacity,
+        )
+      : applyAlphaToColor(theme.cardFill, controls.cardOpacity);
+    ctx.fillStyle = effectiveCardFill;
     ctx.fillRect(cardX, cardY, cardW, cardH);
 
     // Top specular highlight

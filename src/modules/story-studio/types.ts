@@ -274,18 +274,16 @@ export const STUDIO_FONT_LIST: {
 export const STUDIO_ANIMATION_LIST: {
   key: StudioAnimationPreset;
   label: string;
-  emoji: string;
   description: string;
 }[] = [
-  { key: "none", label: "Static", emoji: "○", description: "Still image" },
-  { key: "shimmer", label: "Shimmer", emoji: "✦", description: "Light sweep" },
-  { key: "aurora-drift", label: "Drift", emoji: "◐", description: "Ambient orbs" },
-  { key: "sparkles", label: "Sparkles", emoji: "✧", description: "Diamond stars" },
-  { key: "diya-glow", label: "Diyas", emoji: "🪔", description: "Warm golden glow" },
-  { key: "confetti", label: "Confetti", emoji: "🎊", description: "Festival burst" },
-  { key: "snowfall", label: "Snowfall", emoji: "❄", description: "Gentle flakes" },
-  { key: "sakura", label: "Sakura", emoji: "🌸", description: "Falling petals" },
-  { key: "lanterns", label: "Lanterns", emoji: "☾", description: "Rising glows" },
-  { key: "hearts", label: "Hearts", emoji: "♥", description: "Soft float" },
-  { key: "spooky", label: "Wisps", emoji: "✦", description: "Amber embers" },
+  { key: "shimmer", label: "Shimmer", description: "Light sweep" },
+  { key: "aurora-drift", label: "Glow", description: "Soft ambient drift" },
+  { key: "sparkles", label: "Sparkles", description: "Gentle stars" },
+  { key: "confetti", label: "Confetti", description: "Celebration" },
+  { key: "snowfall", label: "Snow", description: "Falling flakes" },
+  { key: "sakura", label: "Petals", description: "Floating blossoms" },
+  { key: "diya-glow", label: "Warm", description: "Golden bokeh" },
+  { key: "lanterns", label: "Lanterns", description: "Rising light" },
+  { key: "hearts", label: "Hearts", description: "Soft float" },
+  { key: "spooky", label: "Embers", description: "Floating wisps" },
 ];

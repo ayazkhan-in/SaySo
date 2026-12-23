@@ -425,13 +425,13 @@ export const LiquidGlassStage = memo(function LiquidGlassStage({
 
       {/* Tiny status badge */}
       {status === "loading" && (
-        <span className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/65 px-2.5 py-0.5 text-[9.5px] font-semibold text-white">
-          Loading WebGL glass…
+        <span className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-2.5 py-0.5 text-[9.5px] font-semibold text-white">
+          Preparing glass…
         </span>
       )}
       {status === "ready" && lg.floating && (
         <span className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/45 px-2.5 py-0.5 text-[9px] font-semibold text-white/95">
-          Drag card · Live WebGL
+          Drag card to move
         </span>
       )}
 

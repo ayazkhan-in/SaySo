@@ -581,12 +581,16 @@ function drawMonogramMark(
   x: number,
   y: number,
   size: number,
+  surfaceBg?: string,
 ) {
-  ctx.fillStyle = accent.main;
+  ctx.save();
+  const sameAsSurface =
+    surfaceBg && surfaceBg.toLowerCase() === accent.main.toLowerCase();
+  ctx.fillStyle = sameAsSurface ? "rgba(255,255,255,0.22)" : accent.main;
   ctx.beginPath();
   ctx.roundRect(x, y, size, size, Math.round(size * 0.28));
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.24)";
+  ctx.strokeStyle = sameAsSurface ? "rgba(255,255,255,0.48)" : "rgba(255,255,255,0.24)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -595,6 +599,7 @@ function drawMonogramMark(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText((shopName.trim().charAt(0) || "S").toUpperCase(), x + size / 2, y + size / 2 + 2);
+  ctx.restore();
 }
 
 function drawLogoMark(
@@ -605,9 +610,10 @@ function drawLogoMark(
   x: number,
   y: number,
   size: number,
+  surfaceBg?: string,
 ) {
   if (!img) {
-    drawMonogramMark(ctx, shopName, accent, x, y, size);
+    drawMonogramMark(ctx, shopName, accent, x, y, size, surfaceBg);
     return;
   }
   ctx.save();
@@ -814,9 +820,17 @@ export function renderStoryFrame(
     drawBackdrop(ctx, w, h, theme, assets.bgImage, controls);
   }
 
-  // 2. Animation layer behind content (for atmospheric effects)
+  // 2. Animation layer behind content:
+  // In Liquid Glass (and atmospheric effects), always draw particles BEHIND the card so text stays
+  // razor-sharp and the glass card genuinely softens/refracts the snow, petals, or bokeh underneath!
   const backEffects = new Set(["aurora-drift", "diya-glow", "lanterns"]);
-  if (backEffects.has(controls.animation)) {
+  const drawAnimBehindCard =
+    controls.animation !== "none" &&
+    (layout === "liquid-glass" ||
+      layout === "glass" ||
+      layout === "split" ||
+      backEffects.has(controls.animation));
+  if (drawAnimBehindCard) {
     drawAnimationOverlay(
       ctx,
       w,
@@ -988,7 +1002,7 @@ export function renderStoryFrame(
     }
     const effectiveCardFill = isLiquid
       ? applyAlphaToColor(
-          theme.isDarkCard ? "rgba(18,18,22,0.22)" : "rgba(255,255,255,0.24)",
+          theme.isDarkCard ? "rgba(18,18,22,0.34)" : "rgba(255,255,255,0.28)",
           controls.cardOpacity,
         )
       : applyAlphaToColor(theme.cardFill, controls.cardOpacity);
@@ -997,38 +1011,44 @@ export function renderStoryFrame(
 
     // Top specular highlight
     const sheen = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH * 0.42);
-    sheen.addColorStop(0, theme.isDarkCard ? "rgba(255,255,255,0.13)" : "rgba(255,255,255,0.34)");
+    sheen.addColorStop(
+      0,
+      theme.isDarkCard
+        ? isLiquid
+          ? "rgba(255,255,255,0.18)"
+          : "rgba(255,255,255,0.13)"
+        : "rgba(255,255,255,0.38)",
+    );
     sheen.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = sheen;
     ctx.fillRect(cardX, cardY, cardW, cardH * 0.42);
     ctx.restore();
 
     ctx.save();
-    ctx.strokeStyle = isLiquid ? "rgba(255,255,255,0.68)" : theme.cardBorder;
-    ctx.lineWidth = isLiquid ? 3 : 2.5;
-    ctx.beginPath();
-    ctx.roundRect(cardX, cardY, cardW, cardH, radius);
-    ctx.stroke();
     if (isLiquid) {
-      // Subtle chromatic liquid-glass Fresnel rim (cyan left / magenta right)
-      const rimGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-      rimGrad.addColorStop(0, "rgba(125,211,252,0.58)");
-      rimGrad.addColorStop(0.5, "rgba(255,255,255,0.18)");
-      rimGrad.addColorStop(1, "rgba(244,114,182,0.48)");
-      ctx.strokeStyle = rimGrad;
-      ctx.lineWidth = 4;
+      // Crisp refractive glass bevel matching live WebGL preview (no cheap pink/blue outline!)
+      const edgeGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+      edgeGrad.addColorStop(0, "rgba(255,255,255,0.68)");
+      edgeGrad.addColorStop(0.5, "rgba(255,255,255,0.24)");
+      edgeGrad.addColorStop(1, "rgba(255,255,255,0.42)");
+      ctx.strokeStyle = edgeGrad;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(cardX + 3, cardY + 3, cardW - 6, cardH - 6, Math.max(6, radius - 3));
+      ctx.roundRect(cardX, cardY, cardW, cardH, radius);
       ctx.stroke();
 
-      // Specular inner top-edge pill reflection
-      const spec = ctx.createLinearGradient(cardX, cardY, cardX, cardY + 72);
-      spec.addColorStop(0, "rgba(255,255,255,0.38)");
-      spec.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = spec;
+      // Subtle inner inset highlight line
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(cardX + 6, cardY + 6, cardW - 12, 72, Math.max(8, radius - 6));
-      ctx.fill();
+      ctx.roundRect(cardX + 3, cardY + 3, cardW - 6, cardH - 6, Math.max(8, radius - 3));
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, radius);
+      ctx.stroke();
     }
     ctx.restore();
 
@@ -1535,7 +1555,19 @@ export function renderStoryFrame(
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     if (controls.showShopRow) {
-      drawLogoMark(ctx, assets.logoImage, shopName, input.accent, cardX + cardPadX, cardY + 40, 56);
+      drawLogoMark(
+        ctx,
+        assets.logoImage,
+        shopName,
+        input.accent,
+        cardX + cardPadX,
+        cardY + 40,
+        56,
+        bandColor,
+      );
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = bandInk;
       ctx.font = `700 30px Inter, -apple-system, sans-serif`;
       ctx.fillText(
         truncateToWidth(ctx, shopName, innerW - 220),
@@ -1761,8 +1793,8 @@ export function renderStoryFrame(
     ctx.restore();
   }
 
-  // 4. Foreground animation layer (confetti, snow, sakura, sparkles, shimmer, hearts, spooky)
-  if (controls.animation !== "none" && !backEffects.has(controls.animation)) {
+  // 4. Foreground animation layer (only for open layouts like editorial/frame/magazine)
+  if (controls.animation !== "none" && !drawAnimBehindCard) {
     drawAnimationOverlay(
       ctx,
       w,
@@ -1774,10 +1806,32 @@ export function renderStoryFrame(
     );
   }
 
-  // 5. Footer SaySo mark
+  // 5. Footer SaySo mark (wrapped in a glassy pill in Liquid Glass mode to match live preview!)
   const logoH = isCompact ? 48 : 60;
   if (controls.showSaySoBadge) {
-    if (layout === "editorial") {
+    if (layout === "liquid-glass") {
+      const pillW = isCompact ? 236 : 274;
+      const pillH = isCompact ? 82 : 96;
+      const px = w / 2 - pillW / 2;
+      const py = footerCenterY - pillH / 2;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.28)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = theme.isDarkCard ? "rgba(18,18,22,0.42)" : "rgba(255,255,255,0.42)";
+      ctx.beginPath();
+      ctx.roundRect(px, py, pillW, pillH, pillH / 2);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      const bgEdge = ctx.createLinearGradient(px, py, px, py + pillH);
+      bgEdge.addColorStop(0, "rgba(255,255,255,0.62)");
+      bgEdge.addColorStop(1, "rgba(255,255,255,0.2)");
+      ctx.strokeStyle = bgEdge;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+      drawSaySoBrandMark(ctx, w / 2, footerCenterY, isCompact ? 42 : 50, logoHex, "center");
+    } else if (layout === "editorial") {
       drawSaySoBrandMark(ctx, pad, footerCenterY, logoH, logoHex, "left");
       ctx.save();
       ctx.textAlign = "right";

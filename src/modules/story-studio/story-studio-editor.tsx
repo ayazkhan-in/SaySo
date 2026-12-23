@@ -198,7 +198,7 @@ export function StoryStudioEditor() {
   const [ratio, setRatio] = useState<StoryRatio>(storyDraft?.ratio ?? "9:16");
   const [tplKey, setTplKey] = useState<StoryTemplateKey>(storyDraft?.template ?? "day");
   const [themeKey, setThemeKey] = useState<StudioThemeKey>("aurora");
-  const [themeCategory, setThemeCategory] = useState<StudioThemeCategory>("signature");
+  const [themeCategory, setThemeCategory] = useState<StudioThemeCategory>("all");
   const [layoutOverride, setLayoutOverride] = useState<StudioLayout | null>(null);
   const [accentKey, setAccentKey] = useState<AccentKey>(
     storyDraft?.accent ?? business?.accent_color ?? "crimson",
@@ -652,10 +652,10 @@ export function StoryStudioEditor() {
                   aria-expanded={showExpandedGlassPill}
                   onClick={handleToggleLiquidGlass}
                   className={cn(
-                    "glass-pill inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.96]",
+                    "inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.96]",
                     isLiquidGlass
-                      ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(17,17,19,0.45)]"
-                      : "text-ink-secondary hover:text-ink",
+                      ? "bg-ink text-white shadow-[0_8px_18px_-8px_rgba(17,17,19,0.48)]"
+                      : "glass-pill text-ink-secondary hover:text-ink",
                   )}
                 >
                   <Droplets className="h-3.5 w-3.5 shrink-0" />
@@ -673,7 +673,7 @@ export function StoryStudioEditor() {
                       onPointerDown={() => {
                         glassDraggingRef.current = true;
                       }}
-                      className="glass-strong absolute top-12 right-0 z-40 flex w-[236px] origin-top-right flex-col gap-3 rounded-[22px] p-3.5 shadow-[0_24px_48px_-14px_rgba(17,17,19,0.28)]"
+                      className="absolute top-12 right-0 z-40 flex w-[236px] origin-top-right flex-col gap-3 rounded-[22px] border border-black/[0.08] bg-white p-3.5 shadow-[0_24px_48px_-14px_rgba(17,17,19,0.3)]"
                     >
                       <TactileSlider
                         label="Depth"
@@ -856,8 +856,8 @@ export function StoryStudioEditor() {
                 </button>
               </div>
 
-              {/* Clean Segmented Category Track */}
-              <div className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-black/[0.04] p-1">
+              {/* Clean Full-Width Segmented Category Track (zero dead empty space!) */}
+              <div className="grid w-full grid-cols-5 gap-0.5 rounded-full bg-black/[0.045] p-1">
                 {STUDIO_THEME_CATEGORIES.map((cat) => {
                   const active = themeCategory === cat.key;
                   return (
@@ -866,7 +866,7 @@ export function StoryStudioEditor() {
                       type="button"
                       onClick={() => setThemeCategory(cat.key)}
                       className={cn(
-                        "relative shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-semibold whitespace-nowrap transition-colors",
+                        "relative cursor-pointer rounded-full px-2 py-1 text-center text-[11.5px] font-semibold whitespace-nowrap transition-colors",
                         active ? "text-ink" : "text-ink-muted hover:text-ink",
                       )}
                     >
@@ -883,47 +883,52 @@ export function StoryStudioEditor() {
                 })}
               </div>
 
-              {/* Swatches: selected tile elevates & glows cleanly — unselected soften slightly, ZERO checkmark! */}
-              <div
-                className={cn(
-                  "grid grid-cols-6 gap-2.5 p-1",
-                  themeCategory !== "signature" && "max-h-[220px] overflow-y-auto",
-                )}
-              >
-                {filteredThemes.map((t) => {
-                  const active = t.key === themeKey;
-                  return (
-                    <motion.button
-                      key={t.key}
-                      type="button"
-                      title={t.label}
-                      aria-label={t.label}
-                      aria-pressed={active}
-                      whileTap={{ scale: 0.93 }}
-                      onClick={() => handleSelectTheme(t.key)}
-                      className={cn(
-                        "relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[14px] transition-[opacity,transform,box-shadow] duration-200 ease-out",
-                        active
-                          ? "z-10 scale-[1.09] -translate-y-0.5 shadow-[0_14px_24px_-8px_rgba(17,17,19,0.45),0_0_0_2px_#ffffff,0_0_0_3px_rgba(17,17,19,0.14)]"
-                          : "opacity-75 shadow-[0_2px_6px_-2px_rgba(17,17,19,0.14)] hover:opacity-100 hover:-translate-y-0.5 hover:scale-[1.03]",
-                      )}
-                      style={{ background: t.cssBackground }}
-                    >
-                      {t.bgImage && (
-                        <img
-                          src={t.bgImage}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover object-center"
+              {/* Scrollable Swatch Grid with smooth white top & bottom fade gradients (no hard cut edges!) */}
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-[#fafbfd] to-transparent"
+                />
+                <div className="no-scrollbar grid max-h-[198px] grid-cols-6 gap-2.5 overflow-y-auto px-1.5 pt-3.5 pb-5">
+                  {filteredThemes.map((t) => {
+                    const active = t.key === themeKey;
+                    return (
+                      <motion.button
+                        key={t.key}
+                        type="button"
+                        title={t.label}
+                        aria-label={t.label}
+                        aria-pressed={active}
+                        whileTap={{ scale: 0.93 }}
+                        onClick={() => handleSelectTheme(t.key)}
+                        className={cn(
+                          "relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[14px] transition-[opacity,transform,box-shadow] duration-200 ease-out",
+                          active
+                            ? "z-10 scale-[1.09] -translate-y-0.5 shadow-[0_14px_24px_-8px_rgba(17,17,19,0.45),0_0_0_2px_#ffffff,0_0_0_3px_rgba(17,17,19,0.14)]"
+                            : "opacity-75 shadow-[0_2px_6px_-2px_rgba(17,17,19,0.14)] hover:opacity-100 hover:-translate-y-0.5 hover:scale-[1.03]",
+                        )}
+                        style={{ background: t.cssBackground }}
+                      >
+                        {t.bgImage && (
+                          <img
+                            src={t.bgImage}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover object-center"
+                          />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
                         />
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
-                      />
-                    </motion.button>
-                  );
-                })}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-[#f9fafc] via-[#f9fafc]/80 to-transparent"
+                />
               </div>
 
               {/* Inline Custom Photo options (only when user uploads a photo) */}

@@ -2,12 +2,11 @@ import { STORY_THEMES } from "@/lib/story-themes";
 import type { StudioTheme, StudioThemeCategory, StudioThemeKey } from "./types";
 
 export const STUDIO_THEME_CATEGORIES: { key: StudioThemeCategory; label: string }[] = [
-  { key: "signature", label: "Featured" },
+  { key: "all", label: "All" },
   { key: "nature", label: "Nature" },
   { key: "gradient", label: "Soft" },
   { key: "creative", label: "Bold" },
   { key: "seasonal", label: "Seasonal" },
-  { key: "all", label: "All" },
 ];
 
 const EXTRA_THEMES: Record<Exclude<StudioThemeKey, keyof typeof STORY_THEMES>, StudioTheme> = {

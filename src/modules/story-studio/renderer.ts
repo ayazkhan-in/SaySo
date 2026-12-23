@@ -314,7 +314,7 @@ function resolveEffectiveTheme(
   return effective;
 }
 
-function wrapTextLines(
+export function wrapTextLines(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -336,7 +336,7 @@ function wrapTextLines(
   return lines;
 }
 
-function truncateToWidth(
+export function truncateToWidth(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -602,7 +602,7 @@ function drawMonogramMark(
   ctx.restore();
 }
 
-function drawLogoMark(
+export function drawLogoMark(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | null,
   shopName: string,
@@ -644,7 +644,7 @@ function drawLogoMark(
   ctx.restore();
 }
 
-function drawSaySoBrandMark(
+export function drawSaySoBrandMark(
   ctx: CanvasRenderingContext2D,
   anchorX: number,
   centerY: number,
@@ -1870,6 +1870,25 @@ function canvasToBlob(
   });
 }
 
+export type LiquidGlassFrameRenderer = (
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  input: StudioRenderInput,
+  assets: StudioLoadedAssets,
+  progress: number,
+) => boolean;
+
+let activeLiquidGlassExporter: LiquidGlassFrameRenderer | null = null;
+
+/**
+ * Registers the live WebGL Liquid Glass exporter (mounted inside LiquidGlassStage).
+ * Keeps renderer.ts completely free of @ybouane/liquidglass bytes.
+ */
+export function registerLiquidGlassExporter(fn: LiquidGlassFrameRenderer | null): void {
+  activeLiquidGlassExporter = fn;
+}
+
 export async function renderStudioImageBlob(input: StudioRenderInput): Promise<Blob | null> {
   const [w, h] = STUDIO_RATIO_DIMENSIONS[input.ratio];
   const canvas = document.createElement("canvas");
@@ -1883,11 +1902,25 @@ export async function renderStudioImageBlob(input: StudioRenderInput): Promise<B
   const quality = format === "jpeg" ? 0.94 : undefined;
   const assets = await resolveAssets(input);
 
-  renderStoryFrame(ctx, w, h, input, assets, 0.25);
+  const renderedWithWebGL =
+    input.layout === "liquid-glass" &&
+    activeLiquidGlassExporter !== null &&
+    activeLiquidGlassExporter(ctx, w, h, input, assets, 0.25);
+
+  if (!renderedWithWebGL) {
+    renderStoryFrame(ctx, w, h, input, assets, 0.25);
+  }
 
   let blob = await canvasToBlob(canvas, mime, quality);
   if (!blob && assets.logoImage) {
-    renderStoryFrame(ctx, w, h, input, { logoImage: null, bgImage: assets.bgImage }, 0.25);
+    const fallbackAssets = { logoImage: null, bgImage: assets.bgImage };
+    const retriedWebGL =
+      input.layout === "liquid-glass" &&
+      activeLiquidGlassExporter !== null &&
+      activeLiquidGlassExporter(ctx, w, h, input, fallbackAssets, 0.25);
+    if (!retriedWebGL) {
+      renderStoryFrame(ctx, w, h, input, fallbackAssets, 0.25);
+    }
     blob = await canvasToBlob(canvas, mime, quality);
   }
   return blob;
@@ -1943,11 +1976,26 @@ export async function renderStudioGifBlob(
 
   for (let i = 0; i < preset.frames; i++) {
     const progress = i / preset.frames;
-    hctx.clearRect(0, 0, fullW, fullH);
-    renderStoryFrame(hctx, fullW, fullH, input, assets, progress);
+    const useDirectWebGL =
+      input.layout === "liquid-glass" &&
+      activeLiquidGlassExporter !== null;
 
-    gctx.clearRect(0, 0, gifW, gifH);
-    gctx.drawImage(hiCanvas, 0, 0, gifW, gifH);
+    if (useDirectWebGL) {
+      gctx.clearRect(0, 0, gifW, gifH);
+      const ok = activeLiquidGlassExporter!(gctx, gifW, gifH, input, assets, progress);
+      if (!ok) {
+        hctx.clearRect(0, 0, fullW, fullH);
+        renderStoryFrame(hctx, fullW, fullH, input, assets, progress);
+        gctx.clearRect(0, 0, gifW, gifH);
+        gctx.drawImage(hiCanvas, 0, 0, gifW, gifH);
+      }
+    } else {
+      hctx.clearRect(0, 0, fullW, fullH);
+      renderStoryFrame(hctx, fullW, fullH, input, assets, progress);
+
+      gctx.clearRect(0, 0, gifW, gifH);
+      gctx.drawImage(hiCanvas, 0, 0, gifW, gifH);
+    }
 
     const { data } = gctx.getImageData(0, 0, gifW, gifH);
     // Compute palette on frame 0 (and keep it for fast, flicker-free loops)

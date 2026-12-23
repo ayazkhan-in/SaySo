@@ -73,21 +73,6 @@ const RATIOS: { key: StoryRatio; glyphClass: string }[] = [
   { key: "1:1", glyphClass: "h-3 w-3" },
 ];
 
-const FEATURED_KEYS: StudioThemeKey[] = [
-  "aurora",
-  "solar",
-  "ember",
-  "ocean",
-  "pines",
-  "dunes",
-  "twilight",
-  "velvet",
-  "crimson-glow",
-  "sunset-mesh",
-  "paper-editorial",
-  "obsidian-mono",
-];
-
 const PRIMARY_LAYOUTS: { key: StudioLayout; label: string }[] = [
   { key: "glass", label: "Glass" },
   { key: "editorial", label: "Editorial" },
@@ -275,9 +260,6 @@ export function StoryStudioEditor() {
   const filteredThemes = useMemo(() => {
     const withoutCustom = STUDIO_THEME_LIST.filter((t) => t.key !== "custom-photo");
     if (themeCategory === "all") return withoutCustom;
-    if (themeCategory === "signature") {
-      return FEATURED_KEYS.map((k) => STUDIO_THEMES[k]).filter(Boolean);
-    }
     if (themeCategory === "gradient") {
       return withoutCustom.filter((t) => t.category === "gradient" || t.key === "paper-editorial");
     }

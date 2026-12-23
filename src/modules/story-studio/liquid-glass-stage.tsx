@@ -3,9 +3,14 @@ import type { LiquidGlass as LiquidGlassInstance } from "@ybouane/liquidglass";
 import { SAYSO_LOGO_COLORS, SAYSO_LOGO_PATHS } from "@/lib/story-themes";
 import { cn } from "@/lib/utils";
 import {
+  drawLogoMark,
+  drawSaySoBrandMark,
   loadStudioImage,
+  registerLiquidGlassExporter,
   renderStoryBackdropOnly,
   STUDIO_RATIO_DIMENSIONS,
+  truncateToWidth,
+  wrapTextLines,
   type StudioLoadedAssets,
   type StudioRenderInput,
 } from "./renderer";
@@ -20,6 +25,50 @@ interface LiquidGlassStageProps {
 
 const BG_PREVIEW_SCALE = 0.45;
 const ANIM_FRAME_MS = 1000 / 10; // Gentle 10fps backdrop re-upload keeps WebGL refraction responsive everywhere
+const SHADOW_PAD = 20; // Matches @ybouane/liquidglass defaults.js SHADOW_PAD
+
+/**
+ * Draws a region of sourceCanvas into an exact-size canvas, clamping any
+ * out-of-bounds pixels to the edge row/col so WebGL refraction near card
+ * borders never samples transparent or white margin pixels.
+ */
+function createEdgeClampedCrop(
+  source: HTMLCanvasElement,
+  sourceX: number,
+  sourceY: number,
+  regionW: number,
+  regionH: number,
+): HTMLCanvasElement {
+  const sw = source.width;
+  const sh = source.height;
+  const crop = document.createElement("canvas");
+  crop.width = regionW;
+  crop.height = regionH;
+  const cctx = crop.getContext("2d");
+  if (!cctx) return crop;
+
+  const dx = -sourceX;
+  const dy = -sourceY;
+  // Center image
+  cctx.drawImage(source, dx, dy);
+
+  // Stretch edge strips into out-of-bounds margins when card sits close to frame border
+  if (dx > 0) {
+    cctx.drawImage(source, 0, 0, 1, sh, 0, dy, dx, sh);
+  }
+  const rightGap = regionW - (dx + sw);
+  if (rightGap > 0) {
+    cctx.drawImage(source, sw - 1, 0, 1, sh, dx + sw, dy, rightGap, sh);
+  }
+  if (dy > 0) {
+    cctx.drawImage(crop, 0, dy, regionW, 1, 0, 0, regionW, dy);
+  }
+  const bottomGap = regionH - (dy + sh);
+  if (bottomGap > 0) {
+    cctx.drawImage(crop, 0, dy + sh - 1, regionW, 1, 0, dy + sh, regionW, bottomGap);
+  }
+  return crop;
+}
 
 /**
  * Isolated real WebGL Liquid Glass preview powered by @ybouane/liquidglass.
@@ -249,6 +298,329 @@ export const LiquidGlassStage = memo(function LiquidGlassStage({
       }
     };
   }, [controls.showSaySoBadge, input.ratio]);
+
+  // Register real WebGL Liquid Glass exporter so PNG/JPG/GIF match the live preview 1:1
+  useEffect(() => {
+    if (status !== "ready") {
+      registerLiquidGlassExporter(null);
+      return;
+    }
+
+    const exportFrame = (
+      outCtx: CanvasRenderingContext2D,
+      outW: number,
+      outH: number,
+      exportInput: StudioRenderInput,
+      assets: StudioLoadedAssets,
+      progress: number,
+    ): boolean => {
+      const inst = instanceRef.current;
+      const root = rootRef.current;
+      const card = cardRef.current;
+      if (!inst || !root || !card || inst.renderer.contextLost) return false;
+
+      const rootRect = root.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      if (rootRect.width <= 0 || rootRect.height <= 0 || cardRect.width <= 0 || cardRect.height <= 0) {
+        return false;
+      }
+
+      const scaleX = outW / rootRect.width;
+      const scaleY = outH / rootRect.height;
+      const scale = (scaleX + scaleY) * 0.5;
+
+      const expControls = { ...DEFAULT_STUDIO_CONTROLS, ...exportInput.controls };
+      const expLg = expControls.liquidGlass ?? DEFAULT_LIQUID_GLASS_CONTROLS;
+      const expTheme = STUDIO_THEMES[exportInput.themeKey] ?? STUDIO_THEMES.aurora;
+      const expInk =
+        expControls.customTextColor ??
+        (expControls.textTone === "light"
+          ? "#FFFFFF"
+          : expControls.textTone === "dark"
+            ? "#111113"
+            : expTheme.isDarkBackdrop
+              ? "#FFFFFF"
+              : "#111113");
+      const expMuted =
+        expInk === "#111113" ? "rgba(17,17,19,0.72)" : "rgba(255,255,255,0.82)";
+      const expDivider =
+        expInk === "#111113" ? "rgba(17,17,19,0.14)" : "rgba(255,255,255,0.22)";
+      const expStarColor = expControls.starColorOverride ?? expTheme.starColor;
+      const expLogoHex =
+        expControls.logoTone !== "auto"
+          ? SAYSO_LOGO_COLORS[expControls.logoTone]
+          : SAYSO_LOGO_COLORS[expInk === "#111113" ? "black" : "white"];
+      const expFontMeta =
+        STUDIO_FONT_LIST.find((f) => f.key === expControls.fontPreset) ?? STUDIO_FONT_LIST[0]!;
+
+      const expCornerRadius = Math.max(12, Math.round(expControls.cardRadius * 0.62));
+      const expSafeBevel = Math.min(expLg.zRadius, expCornerRadius + 2);
+
+      // 1. Paint full-resolution backdrop (+ animation overlay at progress)
+      const bgCanvas = document.createElement("canvas");
+      bgCanvas.width = outW;
+      bgCanvas.height = outH;
+      const bctx = bgCanvas.getContext("2d", { alpha: false });
+      if (!bctx) return false;
+      renderStoryBackdropOnly(bctx, outW, outH, exportInput, assets, progress);
+
+      outCtx.save();
+      outCtx.clearRect(0, 0, outW, outH);
+      outCtx.drawImage(bgCanvas, 0, 0);
+
+      const renderPanel = (
+        rect: DOMRect,
+        cfg: {
+          blurAmount: number;
+          refraction: number;
+          chromAberration: number;
+          edgeHighlight: number;
+          specular: number;
+          fresnel: number;
+          zRadius: number;
+          cornerRadius: number;
+          opacity: number;
+          tintStrength: number;
+          saturation: number;
+          brightness: number;
+          shadowOpacity: number;
+          shadowSpread: number;
+          shadowOffsetY: number;
+          bevelMode: number;
+        },
+      ) => {
+        const cssX = rect.left - rootRect.left;
+        const cssY = rect.top - rootRect.top;
+        const cssW = rect.width;
+        const cssH = rect.height;
+
+        const padPx = SHADOW_PAD * scale;
+        const regionW = Math.max(1, Math.round(cssW * scale + padPx * 2));
+        const regionH = Math.max(1, Math.round(cssH * scale + padPx * 2));
+        const sourceX = Math.round(cssX * scale - padPx);
+        const sourceY = Math.round(cssY * scale - padPx);
+
+        const inside =
+          sourceX >= 0 && sourceY >= 0 && sourceX + regionW <= outW && sourceY + regionH <= outH;
+        const cropSource = inside
+          ? bgCanvas
+          : createEdgeClampedCrop(bgCanvas, sourceX, sourceY, regionW, regionH);
+
+        inst.renderer.uploadAndBlur(
+          cropSource,
+          inside ? sourceX : 0,
+          inside ? sourceY : 0,
+          regionW,
+          regionH,
+          cfg.blurAmount,
+        );
+        inst.renderer.clear();
+        inst.renderer.renderGlassPanel(
+          {
+            ...cfg,
+            distortion: 0,
+            floating: false,
+            button: false,
+          },
+          cssW,
+          cssH,
+          scale,
+        );
+        outCtx.drawImage(
+          inst.renderer.canvas,
+          0,
+          0,
+          regionW,
+          regionH,
+          sourceX,
+          sourceY,
+          regionW,
+          regionH,
+        );
+      };
+
+      try {
+        // 2. Real WebGL Liquid Glass review card
+        renderPanel(cardRect, {
+          blurAmount: expLg.blurAmount,
+          refraction: expLg.refraction,
+          chromAberration: expLg.chromAberration,
+          edgeHighlight: expLg.edgeHighlight,
+          specular: expLg.specular,
+          fresnel: expLg.fresnel,
+          zRadius: expSafeBevel,
+          cornerRadius: expCornerRadius,
+          opacity: Math.max(0.55, expControls.cardOpacity),
+          tintStrength: expLg.tintStrength,
+          saturation: 0.1,
+          brightness: expInk === "#111113" ? 0.12 : -0.04,
+          shadowOpacity: 0.28,
+          shadowSpread: 12,
+          shadowOffsetY: 5,
+          bevelMode: expLg.bevelMode,
+        });
+
+        // 3. Razor-sharp vector typography on top of the refracted glass card
+        const cardX = (cardRect.left - rootRect.left) * scaleX;
+        const cardY = (cardRect.top - rootRect.top) * scaleY;
+        const cardW = cardRect.width * scaleX;
+        const padTop = Math.round(18 * expControls.paddingScale) * scale;
+        const padX = Math.round(17 * expControls.paddingScale) * scale;
+        const innerX = cardX + padX;
+        const innerW = cardW - padX * 2;
+        let cy = cardY + padTop;
+
+        const expTag = (expControls.customTag.trim() || exportInput.tag).trim();
+        const expQuote = (expControls.customQuote.trim() || exportInput.quote).trim();
+        const expAuthor = (expControls.customAuthor.trim() || exportInput.author).trim();
+        const expAuthorLine = expControls.showVerifiedLine
+          ? expAuthor.includes("Google")
+            ? expAuthor
+            : `${expAuthor} · Google Review`
+          : expAuthor;
+
+        if (expControls.showShopRow || expControls.showTag) {
+          const markSize = 24 * scale;
+          const rowH = markSize;
+          let pillW = 0;
+
+          if (expControls.showTag) {
+            const pillFont = 8.5 * scale;
+            const pillPadX = 8 * scale;
+            const pillH = 16.5 * scale;
+            outCtx.font = `600 ${pillFont}px Inter, -apple-system, sans-serif`;
+            pillW = Math.min(outCtx.measureText(expTag).width + pillPadX * 2, innerW * 0.45);
+            const px = innerX + innerW - pillW;
+            const py = cy + (rowH - pillH) / 2;
+            outCtx.fillStyle =
+              expInk === "#111113" ? "rgba(17,17,19,0.09)" : "rgba(255,255,255,0.2)";
+            outCtx.beginPath();
+            outCtx.roundRect(px, py, pillW, pillH, pillH / 2);
+            outCtx.fill();
+            outCtx.fillStyle = expInk;
+            outCtx.textAlign = "center";
+            outCtx.textBaseline = "middle";
+            outCtx.fillText(truncateToWidth(outCtx, expTag, pillW - pillPadX), px + pillW / 2, py + pillH / 2 + 0.5 * scale);
+          }
+
+          if (expControls.showShopRow) {
+            drawLogoMark(outCtx, assets.logoImage, exportInput.shopName, exportInput.accent, innerX, cy, markSize);
+            const nameX = innerX + markSize + 8 * scale;
+            const nameMaxW = Math.max(40, innerW - markSize - 8 * scale - (pillW ? pillW + 8 * scale : 0));
+            const shopFontSize = 11 * scale;
+            outCtx.save();
+            outCtx.fillStyle = expInk;
+            outCtx.font = `700 ${shopFontSize}px Inter, -apple-system, sans-serif`;
+            outCtx.textAlign = "left";
+            outCtx.textBaseline = "middle";
+            if ("letterSpacing" in outCtx) {
+              (outCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-0.01 * shopFontSize}px`;
+            }
+            outCtx.fillText(
+              truncateToWidth(outCtx, exportInput.shopName, nameMaxW),
+              nameX,
+              cy + rowH / 2 + 0.5 * scale,
+            );
+            outCtx.restore();
+          }
+
+          cy += rowH + 8 * scale;
+          outCtx.strokeStyle = expDivider;
+          outCtx.lineWidth = Math.max(1, scale);
+          outCtx.beginPath();
+          outCtx.moveTo(innerX, cy);
+          outCtx.lineTo(innerX + innerW, cy);
+          outCtx.stroke();
+          cy += 10 * scale;
+        }
+
+        const isCenter = expControls.textAlign === "center";
+        const textAnchorX = isCenter ? innerX + innerW / 2 : innerX;
+
+        if (expControls.showStars) {
+          const starSize = 14 * scale;
+          outCtx.save();
+          outCtx.fillStyle = expStarColor;
+          outCtx.font = `700 ${starSize}px Inter, -apple-system, sans-serif`;
+          outCtx.textAlign = isCenter ? "center" : "left";
+          outCtx.textBaseline = "top";
+          if ("letterSpacing" in outCtx) {
+            (outCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${2 * scale}px`;
+          }
+          outCtx.fillText(exportInput.stars, textAnchorX, cy);
+          outCtx.restore();
+          cy += starSize + 6 * scale;
+        }
+
+        const expQuoteSize =
+          Math.round((exportInput.ratio === "1:1" ? 14 : 15.5) * expControls.fontScale) * scale;
+        const expLineH = expQuoteSize * 1.26;
+        const expFontStyle = expFontMeta.quoteStyle ?? "normal";
+        outCtx.save();
+        outCtx.fillStyle = expInk;
+        outCtx.font = `${expFontStyle} 700 ${expQuoteSize}px ${expFontMeta.family}`;
+        outCtx.textAlign = isCenter ? "center" : "left";
+        outCtx.textBaseline = "top";
+        if ("letterSpacing" in outCtx) {
+          (outCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-0.025 * expQuoteSize}px`;
+        }
+        const lines = wrapTextLines(outCtx, expQuote, innerW);
+        for (const line of lines) {
+          outCtx.fillText(line, textAnchorX, cy);
+          cy += expLineH;
+        }
+        outCtx.restore();
+
+        if (expControls.showAuthor) {
+          cy += 10 * scale;
+          outCtx.fillStyle = expMuted;
+          outCtx.font = `500 ${10 * scale}px Inter, -apple-system, sans-serif`;
+          outCtx.textAlign = isCenter ? "center" : "left";
+          outCtx.textBaseline = "top";
+          outCtx.fillText(truncateToWidth(outCtx, expAuthorLine, innerW), textAnchorX, cy);
+        }
+
+        // 4. Real WebGL Liquid Glass SaySo pill footer
+        const badgeEl = badgeRef.current;
+        if (expControls.showSaySoBadge && badgeEl) {
+          const badgeRect = badgeEl.getBoundingClientRect();
+          if (badgeRect.width > 0 && badgeRect.height > 0) {
+            renderPanel(badgeRect, {
+              blurAmount: Math.min(0.35, expLg.blurAmount + 0.08),
+              refraction: Math.min(1, expLg.refraction * 0.85),
+              chromAberration: expLg.chromAberration * 0.7,
+              edgeHighlight: Math.min(1, expLg.edgeHighlight + 0.15),
+              specular: Math.min(1, expLg.specular + 0.1),
+              fresnel: expLg.fresnel,
+              zRadius: 14,
+              cornerRadius: 999,
+              opacity: 0.96,
+              tintStrength: expLg.tintStrength,
+              saturation: 0,
+              brightness: expInk === "#111113" ? 0.18 : -0.05,
+              shadowOpacity: 0.24,
+              shadowSpread: 8,
+              shadowOffsetY: 3,
+              bevelMode: 0,
+            });
+            const badgeCx = (badgeRect.left - rootRect.left + badgeRect.width / 2) * scaleX;
+            const badgeCy = (badgeRect.top - rootRect.top + badgeRect.height / 2) * scaleY;
+            drawSaySoBrandMark(outCtx, badgeCx, badgeCy, 13.5 * scale, expLogoHex, "center");
+          }
+        }
+      } finally {
+        inst.renderer.clear();
+        inst.markChanged(bgCanvasRef.current ?? undefined);
+        outCtx.restore();
+      }
+      return true;
+    };
+
+    registerLiquidGlassExporter(exportFrame);
+    return () => {
+      registerLiquidGlassExporter(null);
+    };
+  }, [status]);
 
   // Notify library when text/font/color DOM inside the glass card changes
   useEffect(() => {

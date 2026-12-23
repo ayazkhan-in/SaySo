@@ -1,7 +1,11 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, memo, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronRight, Search } from "lucide-react";
 import { SAMPLE_LISTINGS, type ShopListing } from "@/lib/sayso-data";
+
+const MobileShopGuide = lazy(() =>
+  import("@/components/mobile-shop-guide").then((m) => ({ default: m.MobileShopGuide })),
+);
 
 interface ShopLookupCtaProps {
   onSelectListing: (listing: ShopListing) => void;
@@ -10,7 +14,18 @@ interface ShopLookupCtaProps {
 export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: ShopLookupCtaProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const normalized = query.trim().toLowerCase();
   const matches = normalized
@@ -53,6 +68,12 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
               background: "radial-gradient(circle, rgba(237,27,36,0.16) 0%, transparent 70%)",
             }}
           />
+
+          {isMobile && (
+            <Suspense fallback={null}>
+              <MobileShopGuide />
+            </Suspense>
+          )}
 
           <h2 className="relative z-10 text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
             See what your customers say.

@@ -215,13 +215,19 @@ export const CompanionBot = memo(function CompanionBot({ hidden = false }: Compa
 
   // Sync entrance with the desktop hero splash.
   useEffect(() => {
-    if (mountedReady) return undefined;
+    if (mountedReady || !viewport.isDesktop) return undefined;
     const t = window.setTimeout(() => setMountedReady(true), 1200);
     return () => window.clearTimeout(t);
-  }, [mountedReady]);
+  }, [mountedReady, viewport.isDesktop]);
 
   // Track scroll and resize cleanly on rAF.
   useEffect(() => {
+    if (!viewport.isDesktop) {
+      const onResizeOnly = () => setViewport(readViewport());
+      window.addEventListener("resize", onResizeOnly, { passive: true });
+      return () => window.removeEventListener("resize", onResizeOnly);
+    }
+
     let rafId: number | null = null;
     const updateScroll = () => {
       rafId = null;
@@ -252,7 +258,7 @@ export const CompanionBot = memo(function CompanionBot({ hidden = false }: Compa
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [viewport.isDesktop]);
 
   // Glide to target stop (or bottom-right corner while scrolling through the middle) unless manually placed.
   useEffect(() => {
@@ -489,7 +495,8 @@ export const CompanionBot = memo(function CompanionBot({ hidden = false }: Compa
     setForcedOpen(false);
   }, []);
 
-  if (hidden || !mountedReady) return null;
+  // Hide the floating overlay bot on phones; ShopLookupCta renders a compact inline one at the bottom instead.
+  if (hidden || !viewport.isDesktop || !mountedReady) return null;
 
   // Smart bubble side so it always stays inside the viewport (left when parked bottom-right or dragged right).
   const currentCenterX = manualPos

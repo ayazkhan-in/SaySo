@@ -69,7 +69,7 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
   return (
     <section
       ref={heroRef}
-      className="relative -mt-[66px] flex min-h-[calc(100svh-12px)] items-center justify-center overflow-x-clip pt-[calc(66px+clamp(48px,8vh,84px))] pb-[clamp(56px,8vh,96px)] md:-mt-[70px] md:min-h-[max(680px,90svh)] md:pt-[calc(70px+clamp(56px,9vh,104px))] md:pb-[clamp(64px,8vh,104px)]"
+      className="relative -mt-[66px] flex min-h-[min(74svh,580px)] items-center justify-center overflow-x-clip pt-[calc(66px+clamp(22px,4vh,42px))] pb-[clamp(22px,4vh,36px)] md:-mt-[70px] md:min-h-[max(680px,90svh)] md:pt-[calc(70px+clamp(56px,9vh,104px))] md:pb-[clamp(64px,8vh,104px)]"
     >
       {/* Arched floating review cards curving symmetrically along both sides */}
       {isDesktop && <HeroReviewBackdrop playSplash={playSplash} />}
@@ -87,8 +87,8 @@ export function HeroSection({ activeVertical, onSelectVertical }: HeroSectionPro
       />
 
       <motion.div
-        style={{ y: copyY, scale: copyScale, opacity: copyOpacity }}
-        className="relative z-10 mx-auto flex w-full max-w-[740px] flex-col items-center px-[clamp(20px,4vw,32px)] text-center will-change-transform"
+        style={isDesktop ? { y: copyY, scale: copyScale, opacity: copyOpacity } : {}}
+        className="relative z-10 mx-auto flex w-full max-w-[740px] flex-col items-center px-[clamp(20px,4vw,32px)] text-center md:will-change-transform"
       >
         <div className="relative flex flex-col items-center">
           <div className="relative">

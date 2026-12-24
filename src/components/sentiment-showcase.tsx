@@ -1,7 +1,7 @@
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import { AnimatedNumber } from "@/components/animated-number";
-import { SectionHeading, SITE_EASE } from "@/components/scroll-primitives";
+import { SectionHeading, SITE_EASE, useMediaQuery } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
 
 type MoodKey = "loved" | "mixed" | "fix";
@@ -180,9 +180,11 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
   const [moodKey, setMoodKey] = useState<MoodKey>("loved");
   const [activeCardIdx, setActiveCardIdx] = useState<number>(1);
   const deckRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 768px)", false);
+  const hasCenteredOnceRef = useRef(false);
   const mood = MOODS[moodKey];
 
-  // Subtle multi-plane scroll depth across the three fanned review cards
+  // Subtle multi-plane scroll depth on desktop only (keeps mobile scroll zero-jitter)
   const { scrollYProgress } = useScroll({
     target: deckRef,
     offset: ["start end", "end start"],
@@ -190,9 +192,33 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
   const sideCardY = useTransform(scrollYProgress, [0, 1], [22, -18]);
   const centerCardY = useTransform(scrollYProgress, [0, 1], [-8, -28]);
 
+  const scrollCardIntoCenter = (idx: number, instant = false) => {
+    const scroller = deckRef.current;
+    if (!scroller || window.innerWidth >= 768) return;
+    const cardEl = scroller.children[idx] as HTMLElement | undefined;
+    if (!cardEl) return;
+    const targetLeft = cardEl.offsetLeft - (scroller.clientWidth - cardEl.offsetWidth) / 2;
+    scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: instant ? "auto" : "smooth" });
+  };
+
+  // Start mobile carousel centered on the middle card so both outer cards peek cleanly
+  useEffect(() => {
+    if (isDesktop) return;
+    const id = window.requestAnimationFrame(() => {
+      scrollCardIntoCenter(1, !hasCenteredOnceRef.current);
+      hasCenteredOnceRef.current = true;
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [moodKey, isDesktop]);
+
   const handleMoodChange = (key: MoodKey) => {
     setMoodKey(key);
     setActiveCardIdx(1);
+  };
+
+  const handleCardSelect = (idx: number) => {
+    setActiveCardIdx(idx);
+    scrollCardIntoCenter(idx, false);
   };
 
   return (
@@ -286,10 +312,10 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           </div>
         </motion.div>
 
-        {/* Floating Frosted Glass Review Deck — horizontal snap carousel on phone, parallax fanned deck on md+ */}
+        {/* Floating Frosted Glass Review Deck — centered middle card with both siblings peeking on phone, fanned deck on md+ */}
         <div
           ref={deckRef}
-          className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:items-stretch md:gap-5 md:overflow-visible md:px-0 md:pt-0 md:pb-0"
+          className="no-scrollbar -mx-[clamp(16px,4vw,32px)] mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[16vw] pt-2 pb-4 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:items-stretch md:gap-5 md:overflow-visible md:px-0 md:pt-0 md:pb-0"
         >
           <AnimatePresence mode="popLayout">
             {mood.cards.map((card, idx) => {
@@ -297,15 +323,15 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
               return (
                 <motion.div
                   key={`${mood.key}-${card.id}`}
-                  style={{ y: idx === 1 ? centerCardY : sideCardY }}
-                  className="flex w-[84vw] max-w-[330px] shrink-0 snap-center will-change-transform md:w-auto md:max-w-none"
+                  style={isDesktop ? { y: idx === 1 ? centerCardY : sideCardY } : {}}
+                  className="flex w-[68vw] max-w-[260px] shrink-0 snap-center md:w-auto md:max-w-none md:will-change-transform"
                 >
                   <motion.button
                     type="button"
-                    onClick={() => setActiveCardIdx(idx)}
-                    initial={{ opacity: 0, y: 18 }}
+                    onClick={() => handleCardSelect(idx)}
+                    initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
+                    exit={{ opacity: 0, y: -10 }}
                     transition={{
                       type: "spring",
                       stiffness: 260,
@@ -313,33 +339,37 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                       delay: idx * 0.04,
                     }}
                     className={cn(
-                      "group flex min-h-[228px] w-full cursor-pointer flex-col justify-between rounded-[28px] p-6 text-left transition-all duration-300 md:min-h-[248px] md:p-7 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:rotate-0",
-                      focused ? "glass-strong z-10 md:-translate-y-1.5 md:scale-[1.02]" : "glass md:opacity-92",
+                      "group flex min-h-[188px] w-full cursor-pointer flex-col justify-between rounded-[22px] p-4.5 text-left transition-all duration-300 md:min-h-[248px] md:rounded-[28px] md:p-7 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:rotate-0",
+                      focused
+                        ? "glass-strong z-10 scale-[1.02] md:-translate-y-1.5 md:scale-[1.02]"
+                        : "glass opacity-88 md:opacity-92",
                       idx === 0 && !focused && "md:translate-y-3 md:-rotate-[2.4deg]",
                       idx === 2 && !focused && "md:translate-y-3 md:rotate-[2.4deg]",
                       focused && "md:rotate-0",
                     )}
                   >
-                    <div className="flex w-full items-center justify-between gap-3">
+                    <div className="flex w-full items-center justify-between gap-2">
                       <span
                         style={{ backgroundColor: mood.tint, color: mood.ink }}
-                        className="rounded-full px-3 py-1 text-[12px] font-semibold"
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold md:px-3 md:py-1 md:text-[12px]"
                       >
                         {card.theme}
                       </span>
-                      <span className="tabular text-[13px] font-bold text-ink-muted">
+                      <span className="tabular text-[12px] font-bold text-ink-muted md:text-[13px]">
                         {card.rating}
                       </span>
                     </div>
 
-                    <div className="my-5 flex flex-col gap-2.5">
-                      <p className="text-[clamp(1.18rem,2vw,1.45rem)] leading-[1.24] font-bold tracking-[-0.025em] text-pretty text-ink">
+                    <div className="my-3.5 flex flex-col gap-1.5 md:my-5 md:gap-2.5">
+                      <p className="text-[16px] leading-[1.26] font-bold tracking-[-0.025em] text-pretty text-ink md:text-[clamp(1.18rem,2vw,1.45rem)] md:leading-[1.24]">
                         {card.phrase}
                       </p>
-                      <p className="text-[14.5px] leading-[1.48] text-ink-secondary">{card.rest}</p>
+                      <p className="text-[12.5px] leading-[1.42] text-ink-secondary md:text-[14.5px] md:leading-[1.48]">
+                        {card.rest}
+                      </p>
                     </div>
 
-                    <div className="flex w-full items-center justify-between text-[13px] font-medium text-ink-muted">
+                    <div className="flex w-full items-center justify-between text-[11.5px] font-medium text-ink-muted md:text-[13px]">
                       <span>{card.author}</span>
                       <span>Google Review</span>
                     </div>

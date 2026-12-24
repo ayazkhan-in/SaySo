@@ -2,7 +2,7 @@ import { memo, useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Sparkles, Check, AlertCircle } from "lucide-react";
 import { AnimatedNumber } from "@/components/animated-number";
-import { SectionHeading, SITE_EASE as EASE } from "@/components/scroll-primitives";
+import { SectionHeading, SITE_EASE as EASE, useMediaQuery } from "@/components/scroll-primitives";
 
 const BAR_ROWS = [
   {
@@ -39,6 +39,7 @@ const BAR_ROWS = [
 
 export const HowItWorksSection = memo(function HowItWorksSection() {
   const gridRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 900px)", false);
   const { scrollYProgress } = useScroll({
     target: gridRef,
     offset: ["start end", "end start"],
@@ -47,14 +48,14 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
   const cardMidY = useTransform(scrollYProgress, [0, 1], [18, -16]);
 
   return (
-    <section id="how-it-works" className="overflow-x-clip py-[clamp(56px,7.5vw,108px)]">
+    <section id="how-it-works" className="overflow-x-clip py-[clamp(48px,7vw,108px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <SectionHeading
           title="Live in under a minute."
           description="Built for busy shop owners—not marketing teams or analytics specialists."
         />
 
-        <div ref={gridRef} className="relative mt-[clamp(28px,4.5vw,48px)]">
+        <div ref={gridRef} className="relative mt-[clamp(24px,4.5vw,48px)]">
           {/* Subtle scroll-drawn horizontal flow line linking step 1 → 2 → 3 on desktop */}
           <div
             aria-hidden="true"
@@ -66,34 +67,34 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 gap-4 min-[900px]:grid-cols-3 min-[900px]:gap-5">
+          <div className="relative z-10 grid grid-cols-1 gap-3 min-[900px]:grid-cols-3 min-[900px]:gap-5">
           {/* Card 1 — Generated Apple-style 3D frosted location pin */}
           <motion.article
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.58, delay: 0, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
+            transition={{ duration: 0.5, delay: 0, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
           >
-            <div className="relative h-[136px] w-full overflow-hidden rounded-[18px] bg-[#eceef2] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]">
+            <div className="relative h-[120px] w-full overflow-hidden rounded-[15px] bg-[#eceef2] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]">
               <motion.img
                 src="/step-lookup.jpg"
                 alt="Frosted glass location pin hovering above a minimal map grid"
                 loading="lazy"
                 decoding="async"
-                initial={{ scale: 1.09 }}
+                initial={{ scale: 1.07 }}
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.9, ease: EASE }}
+                transition={{ duration: 0.75, ease: EASE }}
                 className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
               />
             </div>
 
-            <div className="flex flex-1 flex-col gap-1 px-2.5 pt-3 pb-2.5 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
-              <h3 className="text-[18px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
+            <div className="flex flex-1 flex-col gap-1 px-2 pt-2.5 pb-2 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
+              <h3 className="text-[16.5px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
                 Find your shop
               </h3>
-              <p className="text-[13.5px] leading-[1.46] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
+              <p className="text-[13px] leading-[1.44] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
                 Search your Google listing once to lock the exact branch—no OAuth hoops or
                 spreadsheets.
               </p>
@@ -101,17 +102,17 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           </motion.article>
 
           {/* Card 2 — Animated Frosted Sentiment Bars & Counting Numbers */}
-          <motion.div style={{ y: cardMidY }} className="h-full will-change-transform">
+          <motion.div style={isDesktop ? { y: cardMidY } : {}} className="h-full min-[900px]:will-change-transform">
           <motion.article
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.58, delay: 0.08, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
+            transition={{ duration: 0.5, delay: 0.06, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[18px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]"
+              className="relative flex h-[120px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
               style={{
                 background:
                   "radial-gradient(circle at 24% 25%, rgba(22,163,74,0.14) 0%, transparent 48%), radial-gradient(circle at 82% 76%, rgba(217,38,50,0.14) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",
@@ -160,11 +161,11 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col gap-1 px-2.5 pt-3 pb-2.5 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
-              <h3 className="text-[18px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
+            <div className="flex flex-1 flex-col gap-1 px-2 pt-2.5 pb-2 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
+              <h3 className="text-[16.5px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
                 Read what matters
               </h3>
-              <p className="text-[13.5px] leading-[1.46] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
+              <p className="text-[13px] leading-[1.44] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
                 Every review is grouped into plain-English praise and fix themes backed by real
                 counts.
               </p>
@@ -174,15 +175,15 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
 
           {/* Card 3 — Sculptural Overlapping Story Cards Visual */}
           <motion.article
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.58, delay: 0.16, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
+            transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[18px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]"
+              className="relative flex h-[120px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
               style={{
                 background:
                   "radial-gradient(circle at 70% 24%, rgba(217,38,50,0.15) 0%, transparent 50%), radial-gradient(circle at 28% 82%, rgba(17,17,19,0.08) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",
@@ -232,11 +233,11 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col gap-1 px-2.5 pt-3 pb-2.5 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
-              <h3 className="text-[18px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
+            <div className="flex flex-1 flex-col gap-1 px-2 pt-2.5 pb-2 min-[900px]:gap-2 min-[900px]:px-3 min-[900px]:pt-5 min-[900px]:pb-4">
+              <h3 className="text-[16.5px] leading-tight font-bold tracking-[-0.025em] text-ink min-[900px]:text-[22px]">
                 Share when worth it
               </h3>
-              <p className="text-[13.5px] leading-[1.46] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
+              <p className="text-[13px] leading-[1.44] text-ink-secondary min-[900px]:text-[15.5px] min-[900px]:leading-[1.52]">
                 Turn standout 5-star reviews into clean Instagram Stories or crisp PNGs in one tap.
               </p>
             </div>

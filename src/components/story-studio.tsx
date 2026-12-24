@@ -30,7 +30,7 @@ import {
 } from "@/lib/story-themes";
 import { renderStoryBlob } from "@/lib/story-canvas";
 import { StoryCardPreview } from "@/components/story-card-preview";
-import { SectionHeading } from "@/components/scroll-primitives";
+import { SectionHeading, useMediaQuery } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
 
 const RATIOS: { key: StoryRatio; glyphClass: string }[] = [
@@ -137,6 +137,7 @@ export function StoryStudioSection({
   };
 
   const studioRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)", false);
   const { scrollYProgress: studioProgress } = useScroll({
     target: studioRef,
     offset: ["start end", "center center"],
@@ -145,7 +146,7 @@ export function StoryStudioSection({
   const studioY = useTransform(studioProgress, [0, 1], [28, 0]);
 
   return (
-    <section id="studio" className="scroll-mt-20 overflow-x-clip py-[clamp(56px,7.5vw,108px)]">
+    <section id="studio" className="scroll-mt-20 overflow-x-clip py-[clamp(48px,7vw,108px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <SectionHeading
           title="And when you spot a gem, share it in one tap."
@@ -154,12 +155,12 @@ export function StoryStudioSection({
 
         <motion.div
           ref={studioRef}
-          style={{ scale: studioScale, y: studioY }}
-          className="glass mt-[clamp(28px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[32px] p-3 will-change-transform lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
+          style={isDesktop ? { scale: studioScale, y: studioY } : {}}
+          className="glass mt-[clamp(24px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[26px] p-2.5 sm:rounded-[32px] sm:p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:will-change-transform"
         >
           {/* Left: Calm, Airy Live Story Preview Stage */}
           <div
-            className="relative flex min-h-[540px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-black/[0.05] px-5 py-6 sm:min-h-[620px]"
+            className="relative flex min-h-[420px] flex-col items-center justify-between gap-4 overflow-hidden rounded-[20px] border border-black/[0.05] px-4 py-5 sm:min-h-[580px] sm:gap-5 sm:rounded-[24px] sm:px-5 sm:py-6"
             style={{
               background:
                 "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.96) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.52) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",

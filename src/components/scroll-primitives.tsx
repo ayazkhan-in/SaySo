@@ -1,14 +1,31 @@
-import { memo, useRef, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export const SITE_EASE = [0.22, 1, 0.36, 1] as const;
 
+/** Tracks whether the viewport matches a min-width breakpoint (used to skip heavy parallax on phones). */
+export function useMediaQuery(query: string, fallback = false) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : fallback,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    setMatches(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [query]);
+
+  return matches;
+}
+
 /** Razor-thin crimson scroll indicator anchored cleanly to the top viewport edge. */
 export const ScrollProgressBar = memo(function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 260,
+    stiffness: 240,
     damping: 36,
     restDelta: 0.001,
   });
@@ -24,19 +41,25 @@ export const ScrollProgressBar = memo(function ScrollProgressBar() {
 
 /**
  * Scroll-linked ambient light washes using pure radial gradients + GPU transforms
- * (no backdrop-filter or blur passes) so the entire page sits inside one living atmosphere.
+ * (static on mobile to keep touch scrolling buttery smooth with zero layer churn).
  */
 export const ScrollAtmosphere = memo(function ScrollAtmosphere() {
+  const isDesktop = useMediaQuery("(min-width: 768px)", false);
   const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 32,
+    mass: 0.4,
+  });
 
-  const redY = useTransform(scrollYProgress, [0, 0.5, 1], ["0vh", "22vh", "6vh"]);
-  const redX = useTransform(scrollYProgress, [0, 0.5, 1], ["0vw", "-10vw", "6vw"]);
+  const redY = useTransform(smoothProgress, [0, 0.5, 1], ["0vh", "22vh", "6vh"]);
+  const redX = useTransform(smoothProgress, [0, 0.5, 1], ["0vw", "-10vw", "6vw"]);
 
-  const slateY = useTransform(scrollYProgress, [0, 0.5, 1], ["0vh", "-18vh", "12vh"]);
-  const slateX = useTransform(scrollYProgress, [0, 0.5, 1], ["0vw", "16vw", "-4vw"]);
+  const slateY = useTransform(smoothProgress, [0, 0.5, 1], ["0vh", "-18vh", "12vh"]);
+  const slateX = useTransform(smoothProgress, [0, 0.5, 1], ["0vw", "16vw", "-4vw"]);
 
-  const greenY = useTransform(scrollYProgress, [0, 0.45, 1], ["18vh", "-10vh", "-26vh"]);
-  const greenOpacity = useTransform(scrollYProgress, [0, 0.28, 0.55, 0.85, 1], [0.45, 0.9, 0.8, 0.4, 0.6]);
+  const greenY = useTransform(smoothProgress, [0, 0.45, 1], ["18vh", "-10vh", "-26vh"]);
+  const greenOpacity = useTransform(smoothProgress, [0, 0.28, 0.55, 0.85, 1], [0.45, 0.9, 0.8, 0.4, 0.6]);
 
   return (
     <div
@@ -44,8 +67,8 @@ export const ScrollAtmosphere = memo(function ScrollAtmosphere() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-surface"
     >
       <motion.div
-        style={{ x: redX, y: redY }}
-        className="absolute -top-[18vw] -right-[10vw] h-[min(72vw,760px)] w-[min(72vw,760px)] rounded-full will-change-transform"
+        style={isDesktop ? { x: redX, y: redY } : {}}
+        className="absolute -top-[18vw] -right-[10vw] h-[min(72vw,760px)] w-[min(72vw,760px)] rounded-full md:will-change-transform"
       >
         <div
           className="h-full w-full rounded-full"
@@ -57,8 +80,8 @@ export const ScrollAtmosphere = memo(function ScrollAtmosphere() {
       </motion.div>
 
       <motion.div
-        style={{ x: slateX, y: slateY }}
-        className="absolute top-[26vh] -left-[18vw] h-[min(68vw,680px)] w-[min(68vw,680px)] rounded-full will-change-transform"
+        style={isDesktop ? { x: slateX, y: slateY } : {}}
+        className="absolute top-[26vh] -left-[18vw] h-[min(68vw,680px)] w-[min(68vw,680px)] rounded-full md:will-change-transform"
       >
         <div
           className="h-full w-full rounded-full"
@@ -70,8 +93,8 @@ export const ScrollAtmosphere = memo(function ScrollAtmosphere() {
       </motion.div>
 
       <motion.div
-        style={{ y: greenY, opacity: greenOpacity }}
-        className="absolute -right-[12vw] bottom-[2vh] h-[min(58vw,580px)] w-[min(58vw,580px)] rounded-full will-change-transform"
+        style={isDesktop ? { y: greenY, opacity: greenOpacity } : { opacity: 0.6 }}
+        className="absolute -right-[12vw] bottom-[2vh] h-[min(58vw,580px)] w-[min(58vw,580px)] rounded-full md:will-change-transform"
       >
         <div
           className="h-full w-full rounded-full"

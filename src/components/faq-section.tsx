@@ -73,18 +73,18 @@ export const FaqSection = memo(function FaqSection() {
           </motion.div>
 
           {/* Right Frosted Glass Accordion */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5 sm:gap-3">
             {FAQS.map((item, idx) => {
               const isOpen = openId === item.id;
               return (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.48, delay: idx * 0.05, ease: EASE }}
+                  transition={{ duration: 0.42, delay: idx * 0.04, ease: EASE }}
                   className={cn(
-                    "overflow-hidden rounded-[24px] transition-all duration-200",
+                    "overflow-hidden rounded-[20px] transition-all duration-200 sm:rounded-[24px]",
                     isOpen ? "glass-strong" : "glass hover:bg-white/95",
                   )}
                 >
@@ -93,21 +93,21 @@ export const FaqSection = memo(function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${item.id}`}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left"
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4.5 py-4 text-left sm:gap-4 sm:px-6 sm:py-5"
                   >
-                    <span className="text-[16.5px] leading-[1.35] font-semibold tracking-[-0.018em] text-ink">
+                    <span className="text-[15px] leading-[1.35] font-semibold tracking-[-0.018em] text-ink sm:text-[16.5px]">
                       {item.question}
                     </span>
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-200",
+                        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 sm:h-8 sm:w-8",
                         isOpen
                           ? "rotate-45 bg-brand text-white"
                           : "bg-black/[0.05] text-ink-secondary",
                       )}
                     >
-                      <Plus className="h-4 w-4" strokeWidth={2.4} />
+                      <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.4} />
                     </span>
                   </button>
 
@@ -119,10 +119,10 @@ export const FaqSection = memo(function FaqSection() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.28, ease: EASE }}
+                        transition={{ duration: 0.24, ease: EASE }}
                         className="overflow-hidden"
                       >
-                        <p className="px-6 pb-5 text-[15px] leading-[1.58] text-ink-secondary">
+                        <p className="px-4.5 pb-4 text-[13.5px] leading-[1.54] text-ink-secondary sm:px-6 sm:pb-5 sm:text-[15px] sm:leading-[1.58]">
                           {item.answer}
                         </p>
                       </motion.div>

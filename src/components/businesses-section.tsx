@@ -10,7 +10,7 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
-import { SectionHeading } from "@/components/scroll-primitives";
+import { SectionHeading, useMediaQuery } from "@/components/scroll-primitives";
 import type { VerticalKey } from "@/lib/sayso-data";
 import { cn } from "@/lib/utils";
 
@@ -121,6 +121,7 @@ const LOOP_ITEMS = [...BUSINESS_CARDS, ...BUSINESS_CARDS];
 export const BusinessesSection = memo(function BusinessesSection({ onSelectVertical }: BusinessesSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [marqueeActive, setMarqueeActive] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 768px)", false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -147,7 +148,7 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
       ref={sectionRef}
       id="businesses"
       className={cn(
-        "overflow-x-clip py-[clamp(56px,7.5vw,104px)]",
+        "overflow-x-clip py-[clamp(48px,7vw,104px)]",
         !marqueeActive && "marquee-paused",
       )}
     >
@@ -159,22 +160,22 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
         />
       </div>
 
-      {/* Infinite Smooth Marquee Carousel gently nudged by scroll progress */}
+      {/* Infinite Smooth Marquee Carousel (scroll-nudged on desktop only for zero mobile jitter) */}
       <motion.div
-        style={{ x: trackShiftX }}
-        className="marquee-viewport marquee-mask mt-[clamp(24px,4vw,40px)] w-full overflow-x-clip pt-4 pb-6 will-change-transform"
+        style={isDesktop ? { x: trackShiftX } : {}}
+        className="marquee-viewport marquee-mask mt-[clamp(22px,4vw,40px)] w-full overflow-x-clip pt-3 pb-5 md:will-change-transform"
         aria-label="Local business types supported by SaySo"
       >
-        <div className="marquee-track flex gap-5 pr-5">
+        <div className="marquee-track flex gap-3.5 pr-3.5 sm:gap-5 sm:pr-5">
           {LOOP_ITEMS.map((item, idx) => (
             <button
               key={`${item.id}-${idx}`}
               type="button"
               onClick={() => onSelectVertical(item.vertical)}
-              className="glass group flex w-[264px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-[28px] p-2.5 text-left transition-all duration-250 ease-out hover:-translate-y-1.5 hover:bg-white/95 sm:w-[320px]"
+              className="glass group flex w-[224px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-[22px] p-2 text-left transition-all duration-250 ease-out hover:-translate-y-1.5 hover:bg-white/95 sm:w-[300px] sm:rounded-[28px] sm:p-2.5"
             >
-              {/* Framed crisp photo — concentric radius (28px - 10px = 18px), zero overlay text */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-black/[0.04]">
+              {/* Framed crisp photo — concentric radius, zero overlay text */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[15px] bg-black/[0.04] sm:rounded-[18px]">
                 <img
                   src={item.image}
                   alt={`${item.title} local business`}
@@ -184,23 +185,23 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                 />
-                <span className="absolute top-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/95 bg-white/95 text-ink shadow-[0_6px_16px_-6px_rgba(17,17,19,0.2)]">
+                <span className="absolute top-2.5 left-2.5 inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/95 bg-white/95 text-ink shadow-[0_6px_16px_-6px_rgba(17,17,19,0.2)] sm:top-3 sm:left-3 sm:h-9 sm:w-9 sm:rounded-[12px]">
                   {item.icon}
                 </span>
               </div>
 
               {/* Clean frosted card body below photo */}
-              <div className="flex flex-1 flex-col justify-between gap-4 px-3 pt-4 pb-3">
-                <div className="flex flex-col gap-1.5">
+              <div className="flex flex-1 flex-col justify-between gap-2.5 px-2 pt-3 pb-2 sm:gap-4 sm:px-3 sm:pt-4 sm:pb-3">
+                <div className="flex flex-col gap-1 sm:gap-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[20px] leading-tight font-bold tracking-[-0.025em] text-ink">
+                    <h3 className="text-[16.5px] leading-tight font-bold tracking-[-0.025em] text-ink sm:text-[20px]">
                       {item.title}
                     </h3>
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.06] bg-white/80 text-ink-muted transition-all duration-200 group-hover:border-brand/20 group-hover:bg-brand-tint group-hover:text-brand-ink">
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/[0.06] bg-white/80 text-ink-muted transition-all duration-200 group-hover:border-brand/20 group-hover:bg-brand-tint group-hover:text-brand-ink sm:h-7 sm:w-7">
+                      <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-3.5 sm:w-3.5" />
                     </span>
                   </div>
-                  <p className="text-[14px] leading-[1.46] text-ink-secondary">
+                  <p className="text-[12.5px] leading-[1.42] text-ink-secondary sm:text-[14px] sm:leading-[1.46]">
                     {item.description}
                   </p>
                 </div>
@@ -208,7 +209,7 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
                 <div>
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold",
+                      "inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold sm:px-2.5 sm:py-1 sm:text-[11.5px]",
                       TONE_MAP[item.tone],
                     )}
                   >

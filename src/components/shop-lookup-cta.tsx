@@ -67,8 +67,8 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
     >
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
-          style={{ scale: cardScale, y: cardY }}
-          className="glass-strong relative flex flex-col items-center gap-[22px] overflow-hidden rounded-[32px] px-[clamp(20px,5vw,56px)] py-[clamp(40px,6vw,76px)] text-center will-change-transform"
+          style={isMobile ? {} : { scale: cardScale, y: cardY }}
+          className="glass-strong relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[26px] px-5 py-9 text-center sm:gap-[22px] sm:rounded-[32px] sm:px-[clamp(24px,5vw,56px)] sm:py-[clamp(40px,6vw,76px)] md:will-change-transform"
         >
           <div
             aria-hidden="true"

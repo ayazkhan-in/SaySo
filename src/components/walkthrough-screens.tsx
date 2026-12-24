@@ -152,9 +152,9 @@ export function SearchScreen({ verticalKey }: { verticalKey: VerticalKey }) {
 
       {/* Google Listings Stagger */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, delay: 0.26, ease: EASE }}
+        transition={{ duration: 0.28, delay: 0.12, ease: EASE }}
         className="overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_6px_16px_-10px_rgba(17,17,19,0.08)]"
       >
         <div className="flex items-center justify-between border-b border-black/[0.05] px-3 py-2 text-[10px]">
@@ -167,9 +167,9 @@ export function SearchScreen({ verticalKey }: { verticalKey: VerticalKey }) {
         {ordered.map((item, idx) => (
           <motion.div
             key={item.name}
-            initial={{ opacity: 0, x: -8 }}
+            initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.28, delay: 0.32 + idx * 0.08, ease: EASE }}
+            transition={{ duration: 0.22, delay: 0.15 + idx * 0.045, ease: EASE }}
             className={cn(
               "flex items-center justify-between gap-2 px-3 py-2.5",
               idx < ordered.length - 1 && "border-b border-black/[0.05]",

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { useRef, useState, type ReactNode } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import {
   Check,
   Coffee,
@@ -30,7 +30,7 @@ import {
 } from "@/lib/story-themes";
 import { renderStoryBlob } from "@/lib/story-canvas";
 import { StoryCardPreview } from "@/components/story-card-preview";
-import { StickerText } from "@/components/effects/sticker-text";
+import { SectionHeading } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
 
 const RATIOS: { key: StoryRatio; glyphClass: string }[] = [
@@ -136,39 +136,30 @@ export function StoryStudioSection({
     onToast("Tap Save PNG on desktop to post your Story");
   };
 
+  const studioRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: studioProgress } = useScroll({
+    target: studioRef,
+    offset: ["start end", "center center"],
+  });
+  const studioScale = useTransform(studioProgress, [0, 1], [0.96, 1]);
+  const studioY = useTransform(studioProgress, [0, 1], [28, 0]);
+
   return (
-    <section id="studio" className="scroll-mt-20 py-[clamp(56px,8.5vw,122px)]">
-      <div className="mx-auto max-w-[1220px] px-[clamp(16px,4vw,32px)]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
-        >
-          <div className="flex max-w-[680px] flex-col gap-3">
-            <StickerText>
-              <h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
-                And when you spot a gem, share it in one tap.
-              </h2>
-            </StickerText>
-            <p className="max-w-[52ch] text-[clamp(1.06rem,1.45vw,1.22rem)] leading-[1.52] text-pretty text-ink-secondary">
-              Pick from 14 curated Story themes—aurora glass, film-grain gradients, and calm nature
-              backdrops—each stamped with your brand and the SaySo mark.
-            </p>
-          </div>
-        </motion.div>
+    <section id="studio" className="scroll-mt-20 overflow-x-clip py-[clamp(56px,7.5vw,108px)]">
+      <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
+        <SectionHeading
+          title="And when you spot a gem, share it in one tap."
+          description="Pick from 14 curated Story themes—aurora glass, film-grain gradients, and calm nature backdrops—each stamped with your brand and the SaySo mark."
+        />
 
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.985 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="glass mt-[clamp(28px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[36px] p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
+          ref={studioRef}
+          style={{ scale: studioScale, y: studioY }}
+          className="glass mt-[clamp(28px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[32px] p-3 will-change-transform lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
         >
           {/* Left: Calm, Airy Live Story Preview Stage */}
           <div
-            className="relative flex min-h-[540px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[26px] border border-black/[0.05] px-5 py-6 sm:min-h-[620px]"
+            className="relative flex min-h-[540px] flex-col items-center justify-between gap-5 overflow-hidden rounded-[24px] border border-black/[0.05] px-5 py-6 sm:min-h-[620px]"
             style={{
               background:
                 "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.96) 0%, transparent 48%), radial-gradient(circle at 86% 84%, rgba(210,218,236,0.52) 0%, transparent 52%), linear-gradient(145deg, #f3f4f8 0%, #e7e9f0 100%)",

@@ -10,6 +10,7 @@ import { BusinessesSection } from "@/components/businesses-section";
 import { FaqSection } from "@/components/faq-section";
 import { ShopLookupCta } from "@/components/shop-lookup-cta";
 import { Footer } from "@/components/footer";
+import { ScrollAtmosphere, ScrollProgressBar } from "@/components/scroll-primitives";
 import { VERTICALS, type ShopListing, type VerticalKey } from "@/lib/sayso-data";
 import { navigate, useLocationPath } from "@/lib/router";
 
@@ -81,40 +82,15 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Subtle ambient light backdrop for glassmorphism refraction (pure gradients, no GPU blur pass) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-surface"
-      >
-        <div
-          className="absolute -top-[18vw] -right-[12vw] h-[min(72vw,760px)] w-[min(72vw,760px)] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(237,27,36,0.065) 0%, rgba(253,236,236,0.06) 44%, transparent 72%)",
-          }}
-        />
-        <div
-          className="absolute top-[28vh] -left-[20vw] h-[min(68vw,680px)] w-[min(68vw,680px)] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(168,190,230,0.18) 0%, rgba(226,232,244,0.1) 45%, transparent 72%)",
-          }}
-        />
-        <div
-          className="absolute -right-[14vw] bottom-[4vh] h-[min(56vw,560px)] w-[min(56vw,560px)] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(22,163,74,0.075) 0%, rgba(220,252,231,0.08) 46%, transparent 72%)",
-          }}
-        />
-      </div>
+      <ScrollAtmosphere />
+      <ScrollProgressBar />
 
       <Header />
 
       <main id="top">
         <HeroSection activeVertical={activeVertical} onSelectVertical={setActiveVertical} />
-        <SentimentShowcase />
         <AppWalkthrough activeVertical={activeVertical} />
+        <SentimentShowcase />
         <HowItWorksSection />
         <StoryStudioSection
           activeVertical={activeVertical}

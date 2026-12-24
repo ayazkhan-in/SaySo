@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowUpRight,
   Coffee,
@@ -10,6 +10,7 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
+import { SectionHeading } from "@/components/scroll-primitives";
 import type { VerticalKey } from "@/lib/sayso-data";
 import { cn } from "@/lib/utils";
 
@@ -121,6 +122,12 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
   const sectionRef = useRef<HTMLElement | null>(null);
   const [marqueeActive, setMarqueeActive] = useState(false);
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const trackShiftX = useTransform(scrollYProgress, [0, 1], [36, -54]);
+
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -140,34 +147,22 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
       ref={sectionRef}
       id="businesses"
       className={cn(
-        "cv-auto overflow-x-clip pt-[clamp(70px,8.5vw,122px)] pb-[clamp(44px,5.5vw,76px)]",
+        "overflow-x-clip py-[clamp(56px,7.5vw,104px)]",
         !marqueeActive && "marquee-paused",
       )}
     >
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto flex max-w-[680px] flex-col items-center gap-4 text-center"
-        >
-          <h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
-            Made for the shops people walk into.
-          </h2>
-          <p className="max-w-[46ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.52] text-pretty text-ink-secondary">
-            Themes adapt automatically to what your customers actually talk about.
-          </p>
-        </motion.div>
+        <SectionHeading
+          align="center"
+          title="Made for the shops people walk into."
+          description="Themes adapt automatically to what your customers actually talk about."
+        />
       </div>
 
-      {/* Infinite Smooth Marquee Carousel with framed frosted-glass cards */}
+      {/* Infinite Smooth Marquee Carousel gently nudged by scroll progress */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="marquee-viewport marquee-mask mt-[clamp(24px,4vw,40px)] w-full overflow-x-clip pt-6 pb-14"
+        style={{ x: trackShiftX }}
+        className="marquee-viewport marquee-mask mt-[clamp(24px,4vw,40px)] w-full overflow-x-clip pt-4 pb-6 will-change-transform"
         aria-label="Local business types supported by SaySo"
       >
         <div className="marquee-track flex gap-5 pr-5">

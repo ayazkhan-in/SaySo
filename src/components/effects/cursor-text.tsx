@@ -111,7 +111,7 @@ export function HeadlineReviewPopups({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-[calc(100%+18px)] left-1/2 z-30 hidden -translate-x-1/2 items-end justify-center gap-2.5 sm:flex lg:left-0 lg:translate-x-0 lg:justify-start"
+      className="pointer-events-none absolute bottom-[calc(100%+18px)] left-1/2 z-30 hidden -translate-x-1/2 items-end justify-center gap-2.5 sm:flex"
     >
       <AnimatePresence>
         {active &&

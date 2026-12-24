@@ -388,6 +388,8 @@ interface HeroReviewBackdropProps {
   playSplash: boolean;
 }
 
+const ROW_Y_OFFSETS = [76, 46, 16, -14] as const;
+
 export const HeroReviewBackdrop = memo(function HeroReviewBackdrop({
   playSplash,
 }: HeroReviewBackdropProps) {
@@ -423,44 +425,50 @@ export const HeroReviewBackdrop = memo(function HeroReviewBackdrop({
         !inView && "hero-arc-paused",
       )}
     >
-      {/* Curved arched offset-path review streams (full opacity around the edges) */}
+      {/* Curved arched review streams anchored cleanly inside the viewport so all 4 rows read clearly */}
       <motion.div
         style={{ y: parallaxY }}
-        className="absolute inset-y-0 left-1/2 flex h-full w-[1680px] -translate-x-1/2 items-center"
+        className="absolute inset-y-0 left-1/2 flex h-full w-[1680px] -translate-x-1/2 items-start"
       >
         <div className="relative h-[860px] w-[1680px] shrink-0">
           {ARC_ROWS.map((row, rowIdx) => {
+            const yOffset = ROW_Y_OFFSETS[rowIdx] ?? 0;
             return (
               <div
                 key={row.id}
-                className={playSplash ? "hero-arc-row absolute inset-0" : "absolute inset-0"}
-                style={playSplash ? { animationDelay: `${rowIdx * 80}ms` } : undefined}
+                className="absolute inset-0"
+                style={{ transform: `translate3d(0, ${yOffset}px, 0)` }}
               >
-                {row.cards.map((card, cardIdx) => {
-                  const negativeDelay = -(row.durationSec / row.cards.length) * cardIdx;
+                <div
+                  className={playSplash ? "hero-arc-row absolute inset-0" : "absolute inset-0"}
+                  style={playSplash ? { animationDelay: `${rowIdx * 80}ms` } : undefined}
+                >
+                  {row.cards.map((card, cardIdx) => {
+                    const negativeDelay = -(row.durationSec / row.cards.length) * cardIdx;
 
-                  return (
-                    <div
-                      key={`${row.id}-${row.cards.length}-${card.id}`}
-                      className="hero-arc-item"
-                      style={{
-                        animationName: row.animName,
-                        animationDirection: row.direction === "reverse" ? "reverse" : "normal",
-                        animationDuration: `${row.durationSec}s`,
-                        animationDelay: `${negativeDelay}s`,
-                      }}
-                    >
-                      <ReviewCard card={card} />
-                    </div>
-                  );
-                })}
+                    return (
+                      <div
+                        key={`${row.id}-${row.cards.length}-${card.id}`}
+                        className="hero-arc-item"
+                        style={{
+                          animationName: row.animName,
+                          animationDirection: row.direction === "reverse" ? "reverse" : "normal",
+                          animationDuration: `${row.durationSec}s`,
+                          animationDelay: `${negativeDelay}s`,
+                        }}
+                      >
+                        <ReviewCard card={card} />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
         </div>
       </motion.div>
 
-      {/* Center clearing scrim: stays hidden during the splash, then clears the full middle column so cards only appear along the outer edges */}
+      {/* Center white radial spotlight mask: keeps headline, CTAs, and switcher effortlessly legible */}
       <motion.div
         initial={playSplash ? { opacity: 0, scaleX: 0.86 } : { opacity: 1, scaleX: 1 }}
         animate={{ opacity: 1, scaleX: 1 }}
@@ -475,19 +483,32 @@ export const HeroReviewBackdrop = memo(function HeroReviewBackdrop({
         <div
           className="absolute inset-0 lg:hidden"
           style={{
-            background:
-              "linear-gradient(to right, rgba(244,245,248,0) 0%, rgba(244,245,248,0) 8%, #f4f5f8 18%, #f4f5f8 82%, rgba(244,245,248,0) 92%, rgba(244,245,248,0) 100%)",
+            background: [
+              "radial-gradient(ellipse 68% 60% at 50% 48%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.94) 44%, rgba(244,245,248,0.82) 66%, rgba(244,245,248,0) 94%)",
+              "radial-gradient(ellipse 84% 72% at 50% 48%, rgba(244,245,248,0.52) 48%, rgba(244,245,248,0) 88%)",
+            ].join(", "),
           }}
         />
-        {/* Desktop split layout: clears the middle column with an extended soft fade on the right side of the phone (pure gradient, zero per-frame blur pass) */}
+        {/* Desktop centered layout: luminous white radial spotlight framing the centered text cleanly */}
         <div
           className="absolute inset-0 hidden lg:block"
           style={{
-            background:
-              "linear-gradient(to right, rgba(244,245,248,0) 0%, rgba(244,245,248,0) calc(50% - 624px), #f4f5f8 calc(50% - 556px), #f4f5f8 calc(50% + 564px), rgba(244,245,248,0.88) calc(50% + 602px), rgba(244,245,248,0.52) calc(50% + 644px), rgba(244,245,248,0.18) calc(50% + 682px), rgba(244,245,248,0) calc(50% + 716px), rgba(244,245,248,0) 100%)",
+            background: [
+              "radial-gradient(ellipse 48% 68% at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,255,255,0.98) 46%, rgba(248,249,252,0.9) 64%, rgba(244,245,248,0.48) 80%, rgba(244,245,248,0) 97%)",
+              "radial-gradient(ellipse 62% 78% at 50% 50%, rgba(244,245,248,0.88) 42%, rgba(244,245,248,0.52) 64%, rgba(244,245,248,0) 90%)",
+            ].join(", "),
           }}
         />
       </motion.div>
+
+      {/* Soft top fade so the top row never fights with the floating nav pill */}
+      <div
+        className="absolute inset-x-0 top-0 h-16"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(244,245,248,0.88) 0%, rgba(244,245,248,0.35) 55%, transparent 100%)",
+        }}
+      />
 
       {/* Soft bottom dissolve into page surface */}
       <div

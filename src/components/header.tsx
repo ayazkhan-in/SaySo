@@ -6,20 +6,56 @@ import { navigate } from "@/lib/router";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NAV_LINKS = [
-  { href: "#sentiment", label: "Sentiment" },
-  { href: "#walkthrough", label: "App tour" },
-  { href: "#studio", label: "Story Studio" },
-  { href: "#faq", label: "FAQ" },
+  { href: "#walkthrough", id: "walkthrough", label: "App tour" },
+  { href: "#sentiment", id: "sentiment", label: "Sentiment" },
+  { href: "#studio", id: "studio", label: "Story Studio" },
+  { href: "#faq", id: "faq", label: "FAQ" },
 ] as const;
 
 export const Header = memo(function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const ids = NAV_LINKS.map((l) => l.id);
+    const ratios = new Map<string, number>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        let bestId: string | null = null;
+        let bestRatio = 0;
+        for (const id of ids) {
+          const r = ratios.get(id) ?? 0;
+          if (r > bestRatio) {
+            bestRatio = r;
+            bestId = id;
+          }
+        }
+        setActiveId(bestId);
+      },
+      {
+        rootMargin: "-22% 0px -48% 0px",
+        threshold: [0, 0.15, 0.35, 0.6],
+      },
+    );
+
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -31,7 +67,7 @@ export const Header = memo(function Header() {
         animate={{ opacity: 1, y: 0, scaleX: 1 }}
         transition={{ duration: 0.55, ease: EASE }}
         className={cn(
-          "pointer-events-auto mx-auto flex min-h-[54px] w-full max-w-[1160px] items-center justify-between gap-3 overflow-hidden rounded-full border border-white/95 py-1.5 pr-2 pl-3 transition-[background-color,box-shadow,border-color] duration-200 md:min-h-[58px] md:gap-4 md:py-[7px] md:pr-[9px] md:pl-3.5 md:backdrop-blur-[8px]",
+          "pointer-events-auto mx-auto flex min-h-[52px] w-full max-w-[720px] items-center justify-between gap-2 overflow-hidden rounded-full border border-white/95 py-1.5 pr-1.5 pl-3 transition-[background-color,box-shadow,border-color] duration-200 md:min-h-[54px] md:gap-3 md:py-[6px] md:pr-[7px] md:pl-3.5 md:backdrop-blur-[8px]",
           scrolled ? "glass-strong" : "glass",
         )}
       >
@@ -46,19 +82,32 @@ export const Header = memo(function Header() {
           <span>SaySo</span>
         </motion.a>
 
-        <div className="hidden items-center gap-1.5 md:flex">
-          {NAV_LINKS.map((link, idx) => (
-            <motion.a
-              key={link.href}
-              href={link.href}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.18 + idx * 0.04, ease: EASE }}
-              className="rounded-full px-3.5 py-2 text-[14px] font-medium whitespace-nowrap text-ink-secondary transition-colors hover:bg-black/[0.05] hover:text-ink"
-            >
-              {link.label}
-            </motion.a>
-          ))}
+        <div className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((link, idx) => {
+            const isActive = activeId === link.id;
+            return (
+              <motion.a
+                key={link.href}
+                href={link.href}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: 0.18 + idx * 0.04, ease: EASE }}
+                className={cn(
+                  "relative rounded-full px-3.5 py-2 text-[14px] font-medium whitespace-nowrap transition-colors",
+                  isActive ? "text-ink" : "text-ink-secondary hover:text-ink",
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="header-active-link"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-black/[0.055]"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </motion.a>
+            );
+          })}
         </div>
 
         <motion.a

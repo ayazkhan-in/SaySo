@@ -1,6 +1,7 @@
-import { memo, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { memo, useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import { AnimatedNumber } from "@/components/animated-number";
+import { SectionHeading, SITE_EASE } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
 
 type MoodKey = "loved" | "mixed" | "fix";
@@ -178,7 +179,16 @@ const SEGMENTS: { key: MoodKey; pct: number; color: string; label: string }[] = 
 export const SentimentShowcase = memo(function SentimentShowcase() {
   const [moodKey, setMoodKey] = useState<MoodKey>("loved");
   const [activeCardIdx, setActiveCardIdx] = useState<number>(1);
+  const deckRef = useRef<HTMLDivElement>(null);
   const mood = MOODS[moodKey];
+
+  // Subtle multi-plane scroll depth across the three fanned review cards
+  const { scrollYProgress } = useScroll({
+    target: deckRef,
+    offset: ["start end", "end start"],
+  });
+  const sideCardY = useTransform(scrollYProgress, [0, 1], [22, -18]);
+  const centerCardY = useTransform(scrollYProgress, [0, 1], [-8, -28]);
 
   const handleMoodChange = (key: MoodKey) => {
     setMoodKey(key);
@@ -188,7 +198,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
   return (
     <section
       id="sentiment"
-      className="relative scroll-mt-20 overflow-x-clip py-[clamp(56px,10vw,140px)]"
+      className="relative scroll-mt-20 overflow-x-clip py-[clamp(56px,7.5vw,108px)]"
     >
       {/* Dynamic soft mood light behind the floating glass deck (no GPU blur pass) */}
       <div
@@ -200,47 +210,36 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
       />
 
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
-        {/* Top Row: Giant Minimal Heading + Live Morphing Percentage */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end"
-        >
-          <div className="flex max-w-[600px] flex-col gap-3">
-            <h2 className="text-[clamp(2.25rem,5.2vw,4.1rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance text-ink">
-              Read between the stars.
-            </h2>
-            <p className="max-w-[42ch] text-[clamp(1.06rem,1.5vw,1.25rem)] leading-[1.5] text-pretty text-ink-secondary">
-              {mood.takeaway}
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start md:items-end">
-            <motion.span
-              style={{ color: mood.accent }}
-              initial={{ opacity: 0, y: 14, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="tabular text-[clamp(3.6rem,7vw,5.6rem)] leading-[0.9] font-bold tracking-[-0.05em] transition-colors duration-300"
-            >
-              <AnimatedNumber value={mood.pctValue} suffix="%" duration={0.85} />
-            </motion.span>
-            <span className="tabular mt-2 text-[14px] font-semibold text-ink-muted">
-              <AnimatedNumber value={mood.countValue} duration={0.75} /> of 142 reviews · {mood.label}
-            </span>
-          </div>
-        </motion.div>
+        {/* Top Row: Shared Editorial Heading + Live Morphing Percentage */}
+        <SectionHeading
+          title="Read between the stars."
+          description={mood.takeaway}
+          aside={
+            <div className="flex flex-col items-start md:items-end">
+              <motion.span
+                style={{ color: mood.accent }}
+                initial={{ opacity: 0, y: 14, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.55, ease: SITE_EASE }}
+                className="tabular text-[clamp(3.4rem,6.6vw,5.2rem)] leading-[0.9] font-bold tracking-[-0.05em] transition-colors duration-300"
+              >
+                <AnimatedNumber value={mood.pctValue} suffix="%" duration={0.85} />
+              </motion.span>
+              <span className="tabular mt-2 text-[14px] font-semibold text-ink-muted">
+                <AnimatedNumber value={mood.countValue} duration={0.75} /> of 142 reviews · {mood.label}
+              </span>
+            </div>
+          }
+        />
 
         {/* Minimal Puffy Glass Mood Switcher — unbroken single-row pill slider */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.52, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-7 flex justify-center sm:mt-8"
+          transition={{ duration: 0.52, delay: 0.08, ease: SITE_EASE }}
+          className="mt-8 flex justify-center md:justify-start"
         >
           <div
             role="tablist"
@@ -287,57 +286,65 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           </div>
         </motion.div>
 
-        {/* Floating Frosted Glass Review Deck — horizontal snap carousel on phone, fanned deck on md+ */}
-        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:items-stretch md:gap-6 md:overflow-visible md:px-0 md:pt-0 md:pb-0">
+        {/* Floating Frosted Glass Review Deck — horizontal snap carousel on phone, parallax fanned deck on md+ */}
+        <div
+          ref={deckRef}
+          className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:items-stretch md:gap-5 md:overflow-visible md:px-0 md:pt-0 md:pb-0"
+        >
           <AnimatePresence mode="popLayout">
             {mood.cards.map((card, idx) => {
               const focused = activeCardIdx === idx;
               return (
-                <motion.button
+                <motion.div
                   key={`${mood.key}-${card.id}`}
-                  type="button"
-                  onClick={() => setActiveCardIdx(idx)}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 260,
-                    damping: 24,
-                    delay: idx * 0.04,
-                  }}
-                  className={cn(
-                    "group flex min-h-[228px] w-[84vw] max-w-[330px] shrink-0 snap-center cursor-pointer flex-col justify-between rounded-[28px] p-6 text-left transition-all duration-300 md:min-h-[248px] md:w-auto md:max-w-none md:rounded-[32px] md:p-7 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:rotate-0",
-                    focused ? "glass-strong z-10 md:-translate-y-1.5 md:scale-[1.03]" : "glass md:opacity-90",
-                    idx === 0 && !focused && "md:translate-y-4 md:-rotate-[3deg]",
-                    idx === 2 && !focused && "md:translate-y-4 md:rotate-[3deg]",
-                    focused && "md:rotate-0",
-                  )}
+                  style={{ y: idx === 1 ? centerCardY : sideCardY }}
+                  className="flex w-[84vw] max-w-[330px] shrink-0 snap-center will-change-transform md:w-auto md:max-w-none"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      style={{ backgroundColor: mood.tint, color: mood.ink }}
-                      className="rounded-full px-3 py-1 text-[12px] font-semibold"
-                    >
-                      {card.theme}
-                    </span>
-                    <span className="tabular text-[13px] font-bold text-ink-muted">
-                      {card.rating}
-                    </span>
-                  </div>
+                  <motion.button
+                    type="button"
+                    onClick={() => setActiveCardIdx(idx)}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 24,
+                      delay: idx * 0.04,
+                    }}
+                    className={cn(
+                      "group flex min-h-[228px] w-full cursor-pointer flex-col justify-between rounded-[28px] p-6 text-left transition-all duration-300 md:min-h-[248px] md:p-7 md:hover:-translate-y-2 md:hover:scale-[1.02] md:hover:rotate-0",
+                      focused ? "glass-strong z-10 md:-translate-y-1.5 md:scale-[1.02]" : "glass md:opacity-92",
+                      idx === 0 && !focused && "md:translate-y-3 md:-rotate-[2.4deg]",
+                      idx === 2 && !focused && "md:translate-y-3 md:rotate-[2.4deg]",
+                      focused && "md:rotate-0",
+                    )}
+                  >
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <span
+                        style={{ backgroundColor: mood.tint, color: mood.ink }}
+                        className="rounded-full px-3 py-1 text-[12px] font-semibold"
+                      >
+                        {card.theme}
+                      </span>
+                      <span className="tabular text-[13px] font-bold text-ink-muted">
+                        {card.rating}
+                      </span>
+                    </div>
 
-                  <div className="my-5 flex flex-col gap-2.5">
-                    <p className="text-[clamp(1.18rem,2vw,1.45rem)] leading-[1.24] font-bold tracking-[-0.025em] text-pretty text-ink">
-                      {card.phrase}
-                    </p>
-                    <p className="text-[14.5px] leading-[1.48] text-ink-secondary">{card.rest}</p>
-                  </div>
+                    <div className="my-5 flex flex-col gap-2.5">
+                      <p className="text-[clamp(1.18rem,2vw,1.45rem)] leading-[1.24] font-bold tracking-[-0.025em] text-pretty text-ink">
+                        {card.phrase}
+                      </p>
+                      <p className="text-[14.5px] leading-[1.48] text-ink-secondary">{card.rest}</p>
+                    </div>
 
-                  <div className="flex items-center justify-between text-[13px] font-medium text-ink-muted">
-                    <span>{card.author}</span>
-                    <span>Google Review</span>
-                  </div>
-                </motion.button>
+                    <div className="flex w-full items-center justify-between text-[13px] font-medium text-ink-muted">
+                      <span>{card.author}</span>
+                      <span>Google Review</span>
+                    </div>
+                  </motion.button>
+                </motion.div>
               );
             })}
           </AnimatePresence>

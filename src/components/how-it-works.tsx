@@ -1,9 +1,8 @@
-import { memo } from "react";
-import { motion } from "motion/react";
+import { memo, useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { Sparkles, Check, AlertCircle } from "lucide-react";
 import { AnimatedNumber } from "@/components/animated-number";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { SectionHeading, SITE_EASE as EASE } from "@/components/scroll-primitives";
 
 const BAR_ROWS = [
   {
@@ -39,34 +38,44 @@ const BAR_ROWS = [
 ] as const;
 
 export const HowItWorksSection = memo(function HowItWorksSection() {
-  return (
-    <section id="how-it-works" className="cv-auto py-[clamp(44px,8.5vw,122px)]">
-      <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: EASE }}
-          className="mx-auto flex max-w-[680px] flex-col items-center gap-3 text-center min-[900px]:gap-4"
-        >
-          <h2 className="text-[clamp(1.95rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
-            Live in under a minute.
-          </h2>
-          <p className="max-w-[46ch] text-[clamp(0.98rem,1.45vw,1.25rem)] leading-[1.5] text-pretty text-ink-secondary">
-            Built for busy shop owners—not marketing teams or analytics specialists.
-          </p>
-        </motion.div>
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: gridRef,
+    offset: ["start end", "end start"],
+  });
+  const lineScale = useTransform(scrollYProgress, [0.18, 0.6], [0, 1]);
+  const cardMidY = useTransform(scrollYProgress, [0, 1], [18, -16]);
 
-        <div className="mt-[clamp(24px,5vw,52px)] grid grid-cols-1 gap-3.5 min-[900px]:grid-cols-3 min-[900px]:gap-5">
+  return (
+    <section id="how-it-works" className="overflow-x-clip py-[clamp(56px,7.5vw,108px)]">
+      <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
+        <SectionHeading
+          title="Live in under a minute."
+          description="Built for busy shop owners—not marketing teams or analytics specialists."
+        />
+
+        <div ref={gridRef} className="relative mt-[clamp(28px,4.5vw,48px)]">
+          {/* Subtle scroll-drawn horizontal flow line linking step 1 → 2 → 3 on desktop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[116px] right-[16%] left-[16%] hidden h-[2px] overflow-hidden rounded-full bg-black/[0.05] min-[900px]:block"
+          >
+            <motion.div
+              style={{ scaleX: lineScale }}
+              className="h-full origin-left bg-gradient-to-r from-brand/55 via-positive/55 to-brand/55"
+            />
+          </div>
+
+          <div className="relative z-10 grid grid-cols-1 gap-4 min-[900px]:grid-cols-3 min-[900px]:gap-5">
           {/* Card 1 — Generated Apple-style 3D frosted location pin */}
           <motion.article
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.58, delay: 0, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[32px] min-[900px]:p-3"
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
           >
-            <div className="relative h-[136px] w-full overflow-hidden rounded-[16px] bg-[#eceef2] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[22px]">
+            <div className="relative h-[136px] w-full overflow-hidden rounded-[18px] bg-[#eceef2] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]">
               <motion.img
                 src="/step-lookup.jpg"
                 alt="Frosted glass location pin hovering above a minimal map grid"
@@ -92,16 +101,17 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           </motion.article>
 
           {/* Card 2 — Animated Frosted Sentiment Bars & Counting Numbers */}
+          <motion.div style={{ y: cardMidY }} className="h-full will-change-transform">
           <motion.article
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.58, delay: 0.08, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[32px] min-[900px]:p-3"
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[16px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[22px]"
+              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[18px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]"
               style={{
                 background:
                   "radial-gradient(circle at 24% 25%, rgba(22,163,74,0.14) 0%, transparent 48%), radial-gradient(circle at 82% 76%, rgba(217,38,50,0.14) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",
@@ -160,6 +170,7 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
               </p>
             </div>
           </motion.article>
+          </motion.div>
 
           {/* Card 3 — Sculptural Overlapping Story Cards Visual */}
           <motion.article
@@ -167,11 +178,11 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.58, delay: 0.16, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[32px] min-[900px]:p-3"
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:p-3"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[16px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[22px]"
+              className="relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-[18px] border border-black/[0.04] bg-[#eef0f5] sm:h-[156px] min-[900px]:h-auto min-[900px]:aspect-[16/10]"
               style={{
                 background:
                   "radial-gradient(circle at 70% 24%, rgba(217,38,50,0.15) 0%, transparent 50%), radial-gradient(circle at 28% 82%, rgba(17,17,19,0.08) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",
@@ -230,6 +241,7 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
               </p>
             </div>
           </motion.article>
+          </div>
         </div>
       </div>
     </section>

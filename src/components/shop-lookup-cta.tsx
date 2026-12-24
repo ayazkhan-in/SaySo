@@ -1,5 +1,5 @@
 import { Suspense, lazy, memo, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import { ChevronRight, Search } from "lucide-react";
 import { SAMPLE_LISTINGS, type ShopListing } from "@/lib/sayso-data";
 
@@ -51,21 +51,30 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
     onSelectListing(target);
   };
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "center center"],
+  });
+  const cardScale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [28, 0]);
+
   return (
-    <section id="find-shop" className="cv-auto scroll-mt-20 py-[clamp(48px,8.5vw,122px)]">
+    <section
+      ref={sectionRef}
+      id="find-shop"
+      className="scroll-mt-20 overflow-x-clip pt-[clamp(44px,6vw,84px)] pb-[clamp(56px,7vw,96px)]"
+    >
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-strong relative flex flex-col items-center gap-[22px] overflow-hidden rounded-[36px] px-[clamp(20px,5vw,56px)] py-[clamp(34px,6vw,72px)] text-center"
+          style={{ scale: cardScale, y: cardY }}
+          className="glass-strong relative flex flex-col items-center gap-[22px] overflow-hidden rounded-[32px] px-[clamp(20px,5vw,56px)] py-[clamp(40px,6vw,76px)] text-center will-change-transform"
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-[280px] left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full"
             style={{
-              background: "radial-gradient(circle, rgba(237,27,36,0.16) 0%, transparent 70%)",
+              background: "radial-gradient(circle, rgba(217,38,50,0.14) 0%, transparent 70%)",
             }}
           />
 
@@ -75,10 +84,10 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
             </Suspense>
           )}
 
-          <h2 className="relative z-10 text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.04em] text-balance text-ink">
+          <h2 className="relative z-10 text-[clamp(2.15rem,4.6vw,3.65rem)] leading-[1.02] font-bold tracking-[-0.042em] text-balance text-ink">
             See what your customers say.
           </h2>
-          <p className="relative z-10 max-w-[46ch] text-[clamp(1.06rem,1.45vw,1.25rem)] leading-[1.52] text-pretty text-ink-secondary">
+          <p className="relative z-10 max-w-[46ch] text-[clamp(1.02rem,1.35vw,1.18rem)] leading-[1.52] text-pretty text-ink-secondary">
             Try searching a sample local shop below to preview SaySo’s instant review pulse and
             Story card flow.
           </p>

@@ -21,11 +21,11 @@ export const Footer = memo(function Footer() {
           </a>
 
           <div className="flex flex-wrap gap-5 text-[14px] font-medium text-ink-muted">
-            <a href="#sentiment" className="transition-colors hover:text-ink">
-              Sentiment
-            </a>
             <a href="#walkthrough" className="transition-colors hover:text-ink">
               App tour
+            </a>
+            <a href="#sentiment" className="transition-colors hover:text-ink">
+              Sentiment
             </a>
             <a href="#studio" className="transition-colors hover:text-ink">
               Story Studio

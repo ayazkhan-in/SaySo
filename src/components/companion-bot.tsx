@@ -42,9 +42,9 @@ export const COMPANION_STOPS: CompanionStop[] = [
     message: "Scroll to see how it works.",
     state: "happy",
     gesture: "bounce",
-    xRatio: 0.258,
-    yPx: 236,
-    bubbleSide: "right",
+    xRatio: 0.94,
+    yPx: 760,
+    bubbleSide: "left",
   },
   {
     id: "find-shop",
@@ -109,17 +109,14 @@ function computeStopCenter(
   if (!viewport.isDesktop) {
     return clampCenter(40, 102, avatarSize, viewport);
   }
-  if (stop.id === "welcome" && typeof document !== "undefined") {
-    const h1 = document.querySelector("main h1");
-    const anchor = h1?.parentElement ?? h1;
-    if (anchor) {
-      const rect = anchor.getBoundingClientRect();
-      // Anchor relative to the headline's un-animated wrapper so it stays above "Know" across all screen sizes.
-      const docTop = rect.top + window.scrollY;
-      const targetX = rect.left + Math.min(132, rect.width * 0.26);
-      const targetY = docTop - 72;
-      return clampCenter(targetX, targetY, avatarSize, viewport);
-    }
+  if (stop.id === "welcome") {
+    // Keep the centered hero headline and hover popups completely unobstructed.
+    return clampCenter(
+      viewport.w - avatarSize / 2 - 28,
+      viewport.h - avatarSize / 2 - 28,
+      avatarSize,
+      viewport,
+    );
   }
   return clampCenter(viewport.w * stop.xRatio, stop.yPx, avatarSize, viewport);
 }

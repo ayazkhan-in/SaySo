@@ -67,16 +67,16 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 gap-3 min-[900px]:grid-cols-3 min-[900px]:gap-5">
+          <div className="relative z-10 mx-auto grid max-w-[296px] grid-cols-1 gap-3.5 sm:max-w-[340px] min-[900px]:max-w-none min-[900px]:grid-cols-3 min-[900px]:gap-5">
           {/* Card 1 — Generated Apple-style 3D frosted location pin */}
           <motion.article
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.45, delay: 0, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-[box-shadow,background-color] duration-300 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3 min-[900px]:hover:-translate-y-1"
           >
-            <div className="relative h-[120px] w-full overflow-hidden rounded-[15px] bg-[#eceef2] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]">
+            <div className="relative h-[132px] w-full overflow-hidden rounded-[15px] bg-[#eceef2] sm:h-[146px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]">
               <motion.img
                 src="/step-lookup.jpg"
                 alt="Frosted glass location pin hovering above a minimal map grid"
@@ -106,13 +106,13 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           <motion.article
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.06, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.45, delay: 0.06, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-[box-shadow,background-color] duration-300 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3 min-[900px]:hover:-translate-y-1"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[120px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
+              className="relative flex h-[132px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[146px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
               style={{
                 background:
                   "radial-gradient(circle at 24% 25%, rgba(22,163,74,0.14) 0%, transparent 48%), radial-gradient(circle at 82% 76%, rgba(217,38,50,0.14) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",
@@ -177,13 +177,13 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           <motion.article
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
-            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3"
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.45, delay: 0.12, ease: EASE }}
+            className="glass group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] p-2 transition-[box-shadow,background-color] duration-300 hover:shadow-[inset_0_1px_0_#fff,0_26px_54px_-22px_rgba(17,17,19,0.16)] min-[900px]:rounded-[28px] min-[900px]:p-3 min-[900px]:hover:-translate-y-1"
           >
             <div
               aria-hidden="true"
-              className="relative flex h-[120px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[144px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
+              className="relative flex h-[132px] w-full items-center justify-center overflow-hidden rounded-[15px] border border-black/[0.04] bg-[#eef0f5] sm:h-[146px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]"
               style={{
                 background:
                   "radial-gradient(circle at 70% 24%, rgba(217,38,50,0.15) 0%, transparent 50%), radial-gradient(circle at 28% 82%, rgba(17,17,19,0.08) 0%, transparent 48%), linear-gradient(145deg, #f7f8fb 0%, #eaedf3 100%)",

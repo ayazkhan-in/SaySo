@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -32,6 +32,9 @@ interface WalkthroughStep {
   secondaryBadge: string;
   accentGlow: string;
   accentDot: string;
+  /** Mobile focal crop: zooms into the relevant part of the phone screen while the bottom blends away. */
+  mobileFocusY: number;
+  mobileFocusScale: number;
 }
 
 const STEPS: WalkthroughStep[] = [
@@ -49,6 +52,8 @@ const STEPS: WalkthroughStep[] = [
     secondaryBadge: "Zero login required to start",
     accentGlow: "rgba(217, 38, 50, 0.14)",
     accentDot: "#D92632",
+    mobileFocusY: 0,
+    mobileFocusScale: 1.05,
   },
   {
     id: "pulse",
@@ -64,6 +69,8 @@ const STEPS: WalkthroughStep[] = [
     secondaryBadge: "Updated automatically",
     accentGlow: "rgba(22, 163, 74, 0.14)",
     accentDot: "#16A34A",
+    mobileFocusY: -18,
+    mobileFocusScale: 1.06,
   },
   {
     id: "reviews",
@@ -79,6 +86,8 @@ const STEPS: WalkthroughStep[] = [
     secondaryBadge: "Direct quote evidence",
     accentGlow: "rgba(217, 119, 6, 0.14)",
     accentDot: "#D97706",
+    mobileFocusY: -32,
+    mobileFocusScale: 1.05,
   },
   {
     id: "story",
@@ -94,6 +103,8 @@ const STEPS: WalkthroughStep[] = [
     secondaryBadge: "Privacy safe by default",
     accentGlow: "rgba(217, 38, 50, 0.16)",
     accentDot: "#D92632",
+    mobileFocusY: -94,
+    mobileFocusScale: 1.02,
   },
 ];
 
@@ -116,40 +127,6 @@ function LaunchSplash({ verticalKey }: { verticalKey: VerticalKey }) {
       <div className="flex items-center gap-1.5 pt-1">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
         <span className="text-[11px] font-semibold text-ink-muted">Loading live pulse</span>
-      </div>
-    </div>
-  );
-}
-
-/** Smoothly scales the virtual phone screen on mobile so typography stays crisp and proportional. */
-function MobileScaledScreen({ children }: { children: React.ReactNode }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.68);
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const update = () => {
-      const w = el.clientWidth;
-      if (w > 0) setScale(w / 320);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={boxRef} className="relative h-full w-full overflow-hidden">
-      <div
-        className="absolute top-0 left-0 origin-top-left"
-        style={{
-          width: 320,
-          height: 694,
-          transform: `scale(${scale})`,
-        }}
-      >
-        {children}
       </div>
     </div>
   );
@@ -221,8 +198,17 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
   const phoneExitScale = useTransform(walkProgress, [0.9, 1], [1, 0.95]);
   const phoneFinalScale = useTransform(() => phoneRiseScale.get() * phoneExitScale.get());
 
-  // Progress bar fill across the 4 steps
-  const progressBarScale = useTransform(walkProgress, [0, 0.9], [0, 1]);
+  // Progress bar fill across the 4 steps — fades out completely before leaving the section
+  const progressBarScale = useTransform(walkProgress, [0, 0.88], [0, 1]);
+  const progressBarOpacity = useTransform(
+    [entryProgress, walkProgress] as const,
+    ([e, w]: number[]) => {
+      if ((e ?? 0) < 0.86) return 0;
+      const enterAlpha = Math.min(1, ((e ?? 0) - 0.86) / 0.1);
+      const exitAlpha = (w ?? 0) > 0.82 ? Math.max(0, 1 - ((w ?? 0) - 0.82) / 0.08) : 1;
+      return Math.min(enterAlpha, exitAlpha);
+    },
+  );
 
   useMotionValueEvent(rawEntry, "change", (latest) => {
     setIsExpanded((prev) => {
@@ -335,9 +321,9 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
             })}
           </motion.div>
 
-          {/* 3-Column Stage on Desktop, crisp compact centered stack on Mobile */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center gap-3.5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-12">
-            {/* Desktop Left Column / Mobile Bottom Caption — zero blur filter for smooth 60fps */}
+          {/* 3-Column Stage on Desktop, zoomed focal phone blended behind bottom caption on Mobile */}
+          <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center gap-0 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-12">
+            {/* Desktop Left Column / Mobile Bottom Caption — overlaps seamlessly over the phone's soft bottom gradient mask */}
             <motion.div
               initial={false}
               animate={
@@ -349,7 +335,7 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
               }
               transition={{ duration: 0.44, ease: SITE_EASE }}
               className={cn(
-                "order-2 flex w-full min-w-0 flex-col justify-center text-center lg:order-1 lg:min-h-[160px] lg:text-left",
+                "order-2 relative z-20 -mt-12 flex w-full min-w-0 flex-col justify-center pb-1 text-center lg:order-1 lg:mt-0 lg:min-h-[160px] lg:pb-0 lg:text-left",
                 !showDetails && "pointer-events-none",
               )}
             >
@@ -374,59 +360,85 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
                     <span className="text-ink-muted">· {step.label}</span>
                   </div>
 
-                  <h2 className="text-[clamp(1.38rem,3.6vw,3.15rem)] leading-[1.06] font-bold tracking-[-0.038em] text-balance text-ink lg:leading-[1.03] lg:tracking-[-0.042em]">
+                  <h2 className="text-[clamp(1.6rem,3.6vw,3.15rem)] leading-[1.05] font-bold tracking-[-0.04em] text-balance text-ink lg:leading-[1.03] lg:tracking-[-0.042em]">
                     {step.title}
                   </h2>
 
-                  <p className="max-w-[34ch] text-[13px] leading-[1.45] text-pretty text-ink-secondary sm:text-[14.5px] lg:max-w-[38ch] lg:text-[clamp(1rem,1.25vw,1.15rem)] lg:leading-[1.54]">
+                  <p className="max-w-[33ch] text-[13.5px] leading-[1.46] text-pretty text-ink-secondary sm:text-[14.5px] lg:max-w-[38ch] lg:text-[clamp(1rem,1.25vw,1.15rem)] lg:leading-[1.54]">
                     {step.description}
                   </p>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
 
-            {/* Center Phone — compact & zoomable on mobile, proud full height on desktop */}
+            {/* Center Phone — zoomed feature crop with soft hero-style bottom mask on Mobile, full crisp iPhone on Desktop */}
             <motion.div
               style={reducedMotion ? {} : { y: phoneRiseY, scale: phoneFinalScale }}
-              className="order-1 relative flex flex-col items-center will-change-transform lg:order-2"
+              className="order-1 relative flex w-full flex-col items-center will-change-transform lg:order-2 lg:w-auto"
             >
-              <div className="phone-shell relative w-[min(56vw,220px,calc((100svh-290px)*0.461))] rounded-[32px] p-[6px] ring-1 ring-black/[0.06] sm:w-[min(46vw,252px,calc((100svh-290px)*0.461))] sm:rounded-[38px] lg:w-[min(372px,calc((100svh-146px)*0.461))] lg:rounded-[54px] lg:p-[9px]">
-                <div className="relative aspect-[393/852] w-full overflow-hidden rounded-[26px] border border-black/[0.07] bg-[#f4f5f8] sm:rounded-[32px] lg:rounded-[45px]">
-                  <AnimatePresence mode="wait">
-                    {!showDetails ? (
-                      <motion.div
-                        key="launch-splash"
-                        initial={{ opacity: 1 }}
-                        exit={{ opacity: 0, scale: 1.04 }}
-                        transition={{ duration: 0.28, ease: SITE_EASE }}
-                        className="h-full w-full"
-                      >
-                        {isDesktop ? (
-                          <LaunchSplash verticalKey={activeVertical} />
-                        ) : (
-                          <MobileScaledScreen>
+              {/* Mobile cropped showcase stage with zoomed pan + soft top/bottom gradient fade */}
+              <div className="relative mt-2 h-[min(62svh,500px)] w-full overflow-hidden lg:mt-0 lg:h-auto lg:w-auto lg:overflow-visible">
+                {/* Soft top dissolve when panned down past the top bezel */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{ opacity: !isDesktop && showDetails && step.mobileFocusY < -8 ? 1 : 0 }}
+                  transition={{ duration: 0.35, ease: SITE_EASE }}
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 lg:hidden"
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, #e5e8f1 0%, rgba(229,232,241,0.72) 48%, transparent 100%)",
+                  }}
+                />
+                <motion.div
+                  initial={false}
+                  animate={
+                    !isDesktop && showDetails
+                      ? { y: step.mobileFocusY, scale: step.mobileFocusScale }
+                      : { y: 0, scale: 1 }
+                  }
+                  transition={{ duration: 0.52, ease: SITE_EASE }}
+                  className="mx-auto flex w-fit origin-top justify-center pt-2 lg:transform-none lg:pt-0"
+                >
+                  <div className="phone-shell relative w-[min(82vw,316px)] rounded-[46px] p-[8px] ring-1 ring-black/[0.06] sm:w-[324px] lg:w-[min(372px,calc((100svh-146px)*0.461))] lg:rounded-[54px] lg:p-[9px]">
+                    <div className="relative aspect-[393/852] w-full overflow-hidden rounded-[38px] border border-black/[0.07] bg-[#f4f5f8] lg:rounded-[45px]">
+                      <AnimatePresence mode="wait">
+                        {!showDetails ? (
+                          <motion.div
+                            key="launch-splash"
+                            initial={{ opacity: 1 }}
+                            exit={{ opacity: 0, scale: 1.04 }}
+                            transition={{ duration: 0.28, ease: SITE_EASE }}
+                            className="h-full w-full"
+                          >
                             <LaunchSplash verticalKey={activeVertical} />
-                          </MobileScaledScreen>
-                        )}
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key={`${step.id}-${activeVertical}`}
-                        initial={{ opacity: 0, y: 10, scale: 0.985 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.985 }}
-                        transition={{ duration: 0.26, ease: SITE_EASE }}
-                        className="h-full w-full"
-                      >
-                        {isDesktop ? (
-                          renderScreen()
+                          </motion.div>
                         ) : (
-                          <MobileScaledScreen>{renderScreen()}</MobileScaledScreen>
+                          <motion.div
+                            key={`${step.id}-${activeVertical}`}
+                            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                            transition={{ duration: 0.26, ease: SITE_EASE }}
+                            className="h-full w-full"
+                          >
+                            {renderScreen()}
+                          </motion.div>
                         )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* Hero-style bottom gradient mask dissolving the lower half of the zoomed phone seamlessly into the stage */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[42%] lg:hidden"
+                  style={{
+                    background:
+                      "linear-gradient(to top, #eef0f6 0%, #eef0f6 18%, rgba(238,240,246,0.92) 38%, rgba(238,240,246,0.46) 68%, transparent 100%)",
+                  }}
+                />
               </div>
 
               {/* 4-Segment Progress Indicator (desktop below phone) */}
@@ -524,16 +536,17 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
             ))}
           </motion.div>
 
-          {/* Subtle scroll progress hairline along the bottom edge */}
-          <div
+          {/* Subtle scroll progress hairline along the bottom edge — hides cleanly as you scroll past */}
+          <motion.div
             aria-hidden="true"
+            style={{ opacity: reducedMotion ? 0 : progressBarOpacity }}
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-black/[0.04]"
           >
             <motion.div
-              style={{ scaleX: progressBarScale, opacity: showDetails ? 1 : 0 }}
-              className="h-full origin-left bg-brand/60 transition-opacity duration-300"
+              style={{ scaleX: progressBarScale }}
+              className="h-full origin-left bg-brand/60"
             />
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

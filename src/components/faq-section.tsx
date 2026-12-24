@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus } from "lucide-react";
-import { SITE_EASE as EASE } from "@/components/scroll-primitives";
+import { SITE_EASE as EASE, useMediaQuery } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
 
 interface FaqItem {
@@ -51,40 +51,35 @@ const FAQS: FaqItem[] = [
 
 export const FaqSection = memo(function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)", false);
 
   return (
-    <section id="faq" className="scroll-mt-20 py-[clamp(56px,7.5vw,104px)]">
+    <section id="faq" className="scroll-mt-20 py-[clamp(48px,7vw,104px)]">
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
-        <div className="grid grid-cols-1 items-start gap-[clamp(32px,6vw,72px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-          {/* Left Sticky Minimal Heading */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.62, ease: EASE }}
-            className="flex flex-col gap-3 lg:sticky lg:top-28"
-          >
+        <div className="grid grid-cols-1 items-start gap-[clamp(28px,6vw,72px)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+          {/* Left Sticky Minimal Heading (static on mobile to eliminate scroll jitter) */}
+          <div className="flex flex-col gap-3 lg:sticky lg:top-28">
             <h2 className="text-[clamp(2.15rem,4.6vw,3.65rem)] leading-[1.02] font-bold tracking-[-0.042em] text-balance text-ink">
               Questions, answered.
             </h2>
             <p className="max-w-[38ch] text-[clamp(1.02rem,1.35vw,1.18rem)] leading-[1.52] text-pretty text-ink-secondary">
               Everything local business owners ask before trying SaySo.
             </p>
-          </motion.div>
+          </div>
 
-          {/* Right Frosted Glass Accordion */}
+          {/* Right Frosted Glass Accordion — zero CSS transition-all fighting Motion animations */}
           <div className="flex flex-col gap-2.5 sm:gap-3">
             {FAQS.map((item, idx) => {
               const isOpen = openId === item.id;
               return (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.42, delay: idx * 0.04, ease: EASE }}
+                  initial={isDesktop ? { opacity: 0, y: 12 } : false}
+                  whileInView={isDesktop ? { opacity: 1, y: 0 } : {}}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.38, delay: idx * 0.035, ease: EASE }}
                   className={cn(
-                    "overflow-hidden rounded-[20px] transition-all duration-200 sm:rounded-[24px]",
+                    "overflow-hidden rounded-[20px] transition-[background-color,box-shadow,border-color] duration-200 sm:rounded-[24px]",
                     isOpen ? "glass-strong" : "glass hover:bg-white/95",
                   )}
                 >
@@ -101,7 +96,7 @@ export const FaqSection = memo(function FaqSection() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 sm:h-8 sm:w-8",
+                        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-200 sm:h-8 sm:w-8",
                         isOpen
                           ? "rotate-45 bg-brand text-white"
                           : "bg-black/[0.05] text-ink-secondary",

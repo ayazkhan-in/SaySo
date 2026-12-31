@@ -2,11 +2,9 @@ import { memo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
-  useMotionTemplate,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import {
@@ -17,6 +15,7 @@ import {
 } from "@/components/walkthrough-screens";
 import { SITE_EASE, useMediaQuery } from "@/components/scroll-primitives";
 import { VERTICALS, type VerticalKey } from "@/lib/sayso-data";
+import { smoothScrollTo } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
 
 interface WalkthroughStep {
@@ -140,61 +139,28 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
   const reducedMotion = useReducedMotion();
 
   // Track section rising from the bottom edge of the viewport up to the top edge
-  const { scrollYProgress: rawEntry } = useScroll({
+  const { scrollYProgress: entryProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "start start"],
   });
 
   // Track sticky scroll progression through all 4 app steps + soft exit close
-  const { scrollYProgress: rawWalk } = useScroll({
+  const { scrollYProgress: walkProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
-  // Spring-smooth scroll progress to eliminate touch/momentum jitter on phones and trackpads
-  const entryProgress = useSpring(rawEntry, {
-    stiffness: 200,
-    damping: 32,
-    mass: 0.36,
-    restDelta: 0.001,
-  });
-  const walkProgress = useSpring(rawWalk, {
-    stiffness: 200,
-    damping: 32,
-    mass: 0.36,
-    restDelta: 0.001,
-  });
-
-  // Desktop: clip-path inset sheet expansion from bottom tray -> edge-to-edge -> rounded exit
-  const sheetInsetTop = useTransform(entryProgress, [0, 0.88, 1], [6, 0.8, 0]);
-  const sheetInsetX = useTransform(entryProgress, [0, 0.88, 1], [18, 1.2, 0]);
-  const sheetRadius = useTransform(entryProgress, [0, 0.88, 1], [44, 24, 0]);
-
-  const exitInsetTop = useTransform(walkProgress, [0.9, 1], [0, 2]);
-  const exitInsetX = useTransform(walkProgress, [0.9, 1], [0, 3]);
-  const exitInsetBottom = useTransform(walkProgress, [0.9, 1], [0, 2.5]);
-  const exitRadius = useTransform(walkProgress, [0.9, 1], [0, 36]);
-
-  const combinedTop = useTransform(() => sheetInsetTop.get() + exitInsetTop.get());
-  const combinedX = useTransform(() => sheetInsetX.get() + exitInsetX.get());
-  const combinedRadius = useTransform(() => Math.max(sheetRadius.get(), exitRadius.get()));
-  const sheetClipPath = useMotionTemplate`inset(${combinedTop}% ${combinedX}% ${exitInsetBottom}% ${combinedX}% round ${combinedRadius}px)`;
-
-  // Mobile: pure GPU transform zoom-expand from rounded bottom card -> full screen -> soft exit
-  const mobileSheetScale = useTransform(entryProgress, [0, 0.88, 1], [0.86, 0.99, 1]);
-  const mobileSheetExit = useTransform(walkProgress, [0.9, 1], [1, 0.93]);
-  const mobileCombinedScale = useTransform(() => mobileSheetScale.get() * mobileSheetExit.get());
-  const mobileSheetRadius = useTransform(
-    [entryProgress, walkProgress] as const,
-    ([e, w]: number[]) => {
-      if ((w ?? 0) > 0.9) return Math.round(((w ?? 0) - 0.9) * 300);
-      return Math.round(Math.max(0, 1 - (e ?? 0) / 0.92) * 32);
-    },
-  );
+  // Pure GPU compositor transform (no full-viewport clip-path or border-radius repaints per scroll frame).
+  const sheetEnterScale = useTransform(entryProgress, [0, 0.88, 1], [0.88, 0.99, 1]);
+  const sheetExitScale = useTransform(walkProgress, [0.9, 1], [1, 0.94]);
+  const sheetScale = useTransform(() => sheetEnterScale.get() * sheetExitScale.get());
+  const sheetEnterY = useTransform(entryProgress, [0, 0.9], [28, 0]);
+  const sheetExitY = useTransform(walkProgress, [0.9, 1], [0, -18]);
+  const sheetY = useTransform(() => sheetEnterY.get() + sheetExitY.get());
 
   // Phone zooms up from compact low preview -> crisp center scale (works identically on mobile & desktop)
-  const phoneRiseY = useTransform(entryProgress, [0, 0.94], [isDesktop ? 88 : 10, 0]);
-  const phoneRiseScale = useTransform(entryProgress, [0, 0.94], [isDesktop ? 0.84 : 0.78, 1]);
+  const phoneRiseY = useTransform(entryProgress, [0, 0.94], [isDesktop ? 82 : 10, 0]);
+  const phoneRiseScale = useTransform(entryProgress, [0, 0.94], [isDesktop ? 0.85 : 0.79, 1]);
   const phoneExitScale = useTransform(walkProgress, [0.9, 1], [1, 0.95]);
   const phoneFinalScale = useTransform(() => phoneRiseScale.get() * phoneExitScale.get());
 
@@ -210,7 +176,7 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
     },
   );
 
-  useMotionValueEvent(rawEntry, "change", (latest) => {
+  useMotionValueEvent(entryProgress, "change", (latest) => {
     setIsExpanded((prev) => {
       if (latest >= 0.9) return true;
       if (latest <= 0.74) return false;
@@ -218,7 +184,7 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
     });
   });
 
-  useMotionValueEvent(rawWalk, "change", (latest) => {
+  useMotionValueEvent(walkProgress, "change", (latest) => {
     if (latest > 0.01 && !isExpanded) setIsExpanded(true);
     const clamped = Math.max(0, Math.min(0.999, latest / 0.9));
     const nextIdx = Math.floor(clamped * STEPS.length);
@@ -236,7 +202,7 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
     const totalScrollable = el.offsetHeight - window.innerHeight;
     if (totalScrollable <= 0) return;
     const targetTop = el.offsetTop + (totalScrollable * 0.9 * (idx + 0.16)) / STEPS.length;
-    window.scrollTo({ top: targetTop, behavior: "smooth" });
+    smoothScrollTo(targetTop, { duration: 0.65 });
   };
 
   const renderScreen = () => {
@@ -262,19 +228,16 @@ export const AppWalkthrough = memo(function AppWalkthrough({ activeVertical }: A
       {/* Sticky full-viewport expanding stage on both mobile & desktop */}
       <div className="sticky top-0 h-[100svh] w-full">
         <motion.div
-          style={
-            reducedMotion
-              ? {}
-              : isDesktop
-                ? { clipPath: sheetClipPath }
-                : { scale: mobileCombinedScale, borderRadius: mobileSheetRadius }
-          }
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[linear-gradient(180deg,#e4e7f0_0%,#eceff5_52%,#eef0f6_100%)] px-[clamp(16px,4vw,32px)] pt-[74px] pb-[22px] shadow-[inset_0_2px_1px_rgba(255,255,255,0.9)] will-change-transform lg:justify-center lg:rounded-none lg:pt-[76px] lg:pb-[44px] lg:shadow-none"
+          style={reducedMotion ? {} : { scale: sheetScale, y: sheetY }}
+          className={cn(
+            "relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[linear-gradient(180deg,#e4e7f0_0%,#eceff5_52%,#eef0f6_100%)] px-[clamp(16px,4vw,32px)] pt-[74px] pb-[22px] shadow-[inset_0_2px_1px_rgba(255,255,255,0.9)] transition-[border-radius] duration-300 lg:justify-center lg:pt-[76px] lg:pb-[44px] lg:shadow-none",
+            showDetails ? "rounded-none" : "rounded-[32px]",
+          )}
         >
           {/* Reactive ambient glow tied to the active app screen */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-0 h-[min(92vw,760px)] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-700"
+            className="pointer-events-none absolute top-1/2 left-1/2 -z-0 h-[min(92vw,760px)] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
               background: `radial-gradient(circle, ${showDetails ? step.accentGlow : "rgba(217,38,50,0.12)"} 0%, transparent 68%)`,
             }}

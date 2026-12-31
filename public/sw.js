@@ -1,4 +1,5 @@
-const CACHE_NAME = "sayso-shell-v1";
+const CACHE_NAME = "sayso-shell-v2";
+const HASHED_ASSET_RE = /^\/assets\/.+-[A-Za-z0-9_-]{8}\.(?:js|mjs|css)$/;
 const PRECACHE_URLS = [
   "/",
   "/app",
@@ -115,14 +116,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static same-origin assets: stale-while-revalidate
+  // Static same-origin assets: cache-first for immutable hashed bundles, stale-while-revalidate otherwise
   if (
     url.origin === self.location.origin &&
     STATIC_ASSET_RE.test(url.pathname)
   ) {
+    const isImmutable = HASHED_ASSET_RE.test(url.pathname);
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);
+        if (cached && isImmutable) {
+          return cached;
+        }
         const networkPromise = fetch(request)
           .then((response) => {
             if (response && response.ok && response.type === "basic") {

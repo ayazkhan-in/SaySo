@@ -77,6 +77,8 @@ export function StoryCardPreview({
           src={theme.bgImage}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
         />
       )}
@@ -111,15 +113,15 @@ export function StoryCardPreview({
         />
       )}
 
-      {/* Subtle analog grain overlay */}
+      {/* Subtle analog grain overlay (normal blend avoids extra GPU compositing layer cost) */}
       {theme.grainOpacity > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 mix-blend-overlay"
+          className="pointer-events-none absolute inset-0"
           style={{
-            opacity: Math.min(0.28, theme.grainOpacity * 3.8),
+            opacity: Math.min(0.14, theme.grainOpacity * 1.9),
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
           }}
         />
       )}
@@ -144,7 +146,7 @@ export function StoryCardPreview({
                   borderColor: theme.cardBorder,
                 }}
                 className={cn(
-                  "rounded-[20px] border shadow-[0_22px_48px_-18px_rgba(0,0,0,0.28)] backdrop-blur-xl",
+                  "rounded-[20px] border shadow-[0_22px_48px_-18px_rgba(0,0,0,0.28)] backdrop-blur-md",
                   isCompact ? "p-3.5 sm:p-4" : "p-4 sm:p-5",
                 )}
               >

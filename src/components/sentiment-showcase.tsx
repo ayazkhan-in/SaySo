@@ -324,7 +324,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
                 <motion.div
                   key={`${mood.key}-${card.id}`}
                   style={isDesktop ? { y: idx === 1 ? centerCardY : sideCardY } : {}}
-                  className="flex w-[68vw] max-w-[260px] shrink-0 snap-center md:w-auto md:max-w-none md:will-change-transform"
+                  className="flex w-[68vw] max-w-[260px] shrink-0 snap-center md:w-auto md:max-w-none"
                 >
                   <motion.button
                     type="button"
@@ -388,7 +388,7 @@ export const SentimentShowcase = memo(function SentimentShowcase() {
           transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="mt-8 flex flex-col gap-3 md:mt-14"
         >
-          <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/75 p-0.5 shadow-[inset_0_1px_2px_rgba(17,17,19,0.08)] backdrop-blur-xl">
+          <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/92 p-0.5 shadow-[inset_0_1px_2px_rgba(17,17,19,0.08)]">
             {SEGMENTS.map((seg, idx) => {
               const active = seg.key === moodKey;
               return (

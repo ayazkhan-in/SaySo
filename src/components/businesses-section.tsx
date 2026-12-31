@@ -163,7 +163,7 @@ export const BusinessesSection = memo(function BusinessesSection({ onSelectVerti
       {/* Infinite Smooth Marquee Carousel (scroll-nudged on desktop only for zero mobile jitter) */}
       <motion.div
         style={isDesktop ? { x: trackShiftX } : {}}
-        className="marquee-viewport marquee-mask mt-[clamp(22px,4vw,40px)] w-full overflow-x-clip pt-3 pb-5 md:will-change-transform"
+        className="marquee-viewport marquee-mask mt-[clamp(22px,4vw,40px)] w-full overflow-x-clip pt-3 pb-5"
         aria-label="Local business types supported by SaySo"
       >
         <div className="marquee-track flex gap-3.5 pr-3.5 sm:gap-5 sm:pr-5">

@@ -11,12 +11,26 @@ export default defineConfig({
     },
   },
   build: {
+    target: "es2020",
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ["react", "react-dom"],
-          motion: ["motion"],
-          icons: ["lucide-react"],
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (
+              id.includes("/react/") ||
+              id.includes("/react-dom/") ||
+              id.includes("/scheduler/")
+            ) {
+              return "react";
+            }
+            if (id.includes("/motion/") || id.includes("/framer-motion/")) {
+              return "motion";
+            }
+            if (id.includes("/lucide-react/")) {
+              return "icons";
+            }
+          }
+          return undefined;
         },
       },
     },

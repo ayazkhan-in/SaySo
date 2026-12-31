@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export const SITE_EASE = [0.22, 1, 0.36, 1] as const;
@@ -21,90 +21,36 @@ export function useMediaQuery(query: string, fallback = false) {
   return matches;
 }
 
-/** Razor-thin crimson scroll indicator anchored cleanly to the top viewport edge. */
+/** Razor-thin crimson scroll indicator driven directly by scrollYProgress (no double-smoothing lag). */
 export const ScrollProgressBar = memo(function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 36,
-    restDelta: 0.001,
-  });
 
   return (
     <motion.div
       aria-hidden="true"
-      style={{ scaleX }}
+      style={{ scaleX: scrollYProgress }}
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-brand/85"
     />
   );
 });
 
 /**
- * Scroll-linked ambient light washes using pure radial gradients + GPU transforms
- * (static on mobile to keep touch scrolling buttery smooth with zero layer churn).
+ * Static single-layer ambient light washes painted once by the compositor.
+ * Avoids moving 3 giant fixed translucent layers behind scrolling cards & backdrop-blur surfaces.
  */
 export const ScrollAtmosphere = memo(function ScrollAtmosphere() {
-  const isDesktop = useMediaQuery("(min-width: 768px)", false);
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 32,
-    mass: 0.4,
-  });
-
-  const redY = useTransform(smoothProgress, [0, 0.5, 1], ["0vh", "22vh", "6vh"]);
-  const redX = useTransform(smoothProgress, [0, 0.5, 1], ["0vw", "-10vw", "6vw"]);
-
-  const slateY = useTransform(smoothProgress, [0, 0.5, 1], ["0vh", "-18vh", "12vh"]);
-  const slateX = useTransform(smoothProgress, [0, 0.5, 1], ["0vw", "16vw", "-4vw"]);
-
-  const greenY = useTransform(smoothProgress, [0, 0.45, 1], ["18vh", "-10vh", "-26vh"]);
-  const greenOpacity = useTransform(smoothProgress, [0, 0.28, 0.55, 0.85, 1], [0.45, 0.9, 0.8, 0.4, 0.6]);
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-surface"
-    >
-      <motion.div
-        style={isDesktop ? { x: redX, y: redY } : {}}
-        className="absolute -top-[18vw] -right-[10vw] h-[min(72vw,760px)] w-[min(72vw,760px)] rounded-full md:will-change-transform"
-      >
-        <div
-          className="h-full w-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(217,38,50,0.075) 0%, rgba(253,236,236,0.07) 44%, transparent 72%)",
-          }}
-        />
-      </motion.div>
-
-      <motion.div
-        style={isDesktop ? { x: slateX, y: slateY } : {}}
-        className="absolute top-[26vh] -left-[18vw] h-[min(68vw,680px)] w-[min(68vw,680px)] rounded-full md:will-change-transform"
-      >
-        <div
-          className="h-full w-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(164,182,216,0.2) 0%, rgba(226,232,244,0.12) 45%, transparent 72%)",
-          }}
-        />
-      </motion.div>
-
-      <motion.div
-        style={isDesktop ? { y: greenY, opacity: greenOpacity } : { opacity: 0.6 }}
-        className="absolute -right-[12vw] bottom-[2vh] h-[min(58vw,580px)] w-[min(58vw,580px)] rounded-full md:will-change-transform"
-      >
-        <div
-          className="h-full w-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(22,163,74,0.08) 0%, rgba(220,252,231,0.09) 46%, transparent 72%)",
-          }}
-        />
-      </motion.div>
-    </div>
+      className="pointer-events-none fixed inset-0 -z-10 bg-surface"
+      style={{
+        backgroundImage: [
+          "radial-gradient(circle at 92% 4%, rgba(217,38,50,0.075) 0%, rgba(253,236,236,0.07) 26%, transparent 50%)",
+          "radial-gradient(circle at 2% 46%, rgba(164,182,216,0.2) 0%, rgba(226,232,244,0.12) 26%, transparent 48%)",
+          "radial-gradient(circle at 94% 92%, rgba(22,163,74,0.075) 0%, rgba(220,252,231,0.085) 26%, transparent 48%)",
+        ].join(", "),
+      }}
+    />
   );
 });
 

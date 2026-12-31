@@ -55,6 +55,8 @@ export interface StoryTheme {
   isDarkCard: boolean;
   /** Optional photo/texture path under /story-bgs/ */
   bgImage?: string;
+  /** Optional tiny swatch thumbnail path under /story-bgs/thumbs/ */
+  bgThumb?: string;
   /** Rich CSS background used both for gradient themes and instant fallback behind images */
   cssBackground: string;
   /** Matching canvas fallback gradient stops */
@@ -113,7 +115,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "glass",
     isDarkBackdrop: true,
     isDarkCard: true,
-    bgImage: "/story-bgs/aurora-prism.jpg",
+    bgImage: "/story-bgs/aurora-prism.webp",
+    bgThumb: "/story-bgs/thumbs/aurora-prism.webp",
     cssBackground:
       "radial-gradient(circle at 82% 20%, rgba(56,189,248,0.42), transparent 44%), radial-gradient(circle at 18% 82%, rgba(192,132,252,0.42), transparent 48%), #050507",
     canvasBaseStops: [
@@ -143,7 +146,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "editorial",
     isDarkBackdrop: true,
     isDarkCard: true,
-    bgImage: "/story-bgs/solar-flare.jpg",
+    bgImage: "/story-bgs/solar-flare.webp",
+    bgThumb: "/story-bgs/thumbs/solar-flare.webp",
     cssBackground:
       "linear-gradient(135deg, #0d0d10 38%, #ea580c 72%, #fbbf24 88%, #38bdf8 100%)",
     canvasBaseStops: [
@@ -173,7 +177,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "editorial",
     isDarkBackdrop: true,
     isDarkCard: true,
-    bgImage: "/story-bgs/ember-horizon.jpg",
+    bgImage: "/story-bgs/ember-horizon.webp",
+    bgThumb: "/story-bgs/thumbs/ember-horizon.webp",
     cssBackground:
       "linear-gradient(180deg, #0d1114 0%, #5c2818 34%, #d69862 58%, #516b78 100%)",
     canvasBaseStops: [
@@ -206,7 +211,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "glass",
     isDarkBackdrop: true,
     isDarkCard: false,
-    bgImage: "/story-bgs/ocean-wave.jpg",
+    bgImage: "/story-bgs/ocean-wave.webp",
+    bgThumb: "/story-bgs/thumbs/ocean-wave.webp",
     cssBackground:
       "linear-gradient(180deg, #cbd5dc 0%, #266b78 48%, #07333d 100%)",
     canvasBaseStops: [
@@ -237,7 +243,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "glass",
     isDarkBackdrop: true,
     isDarkCard: false,
-    bgImage: "/story-bgs/misty-pines.jpg",
+    bgImage: "/story-bgs/misty-pines.webp",
+    bgThumb: "/story-bgs/thumbs/misty-pines.webp",
     cssBackground:
       "linear-gradient(180deg, #d7d5d1 0%, #4b6156 50%, #14221b 100%)",
     canvasBaseStops: [
@@ -268,7 +275,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "glass",
     isDarkBackdrop: true,
     isDarkCard: false,
-    bgImage: "/story-bgs/golden-dunes.jpg",
+    bgImage: "/story-bgs/golden-dunes.webp",
+    bgThumb: "/story-bgs/thumbs/golden-dunes.webp",
     cssBackground:
       "linear-gradient(180deg, #e7d9cf 0%, #c89674 52%, #7a5c4d 100%)",
     canvasBaseStops: [
@@ -299,7 +307,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "frame",
     isDarkBackdrop: true,
     isDarkCard: false,
-    bgImage: "/story-bgs/twilight-sky.jpg",
+    bgImage: "/story-bgs/twilight-sky.webp",
+    bgThumb: "/story-bgs/thumbs/twilight-sky.webp",
     cssBackground:
       "linear-gradient(180deg, #6b768f 0%, #d4b5bd 54%, #f4e8de 100%)",
     canvasBaseStops: [
@@ -331,7 +340,8 @@ export const STORY_THEMES: Record<StoryThemeKey, StoryTheme> = {
     defaultLayout: "frame",
     isDarkBackdrop: true,
     isDarkCard: true,
-    bgImage: "/story-bgs/velvet-jade.jpg",
+    bgImage: "/story-bgs/velvet-jade.webp",
+    bgThumb: "/story-bgs/thumbs/velvet-jade.webp",
     cssBackground:
       "radial-gradient(circle at 30% 25%, #1c4a3e 0%, #091d18 55%, #040907 100%)",
     canvasBaseStops: [

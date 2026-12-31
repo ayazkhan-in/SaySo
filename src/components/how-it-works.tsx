@@ -78,8 +78,10 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           >
             <div className="relative h-[132px] w-full overflow-hidden rounded-[15px] bg-[#eceef2] sm:h-[146px] min-[900px]:h-auto min-[900px]:aspect-[16/10] min-[900px]:rounded-[18px]">
               <motion.img
-                src="/step-lookup.jpg"
+                src="/step-lookup.webp"
                 alt="Frosted glass location pin hovering above a minimal map grid"
+                width={720}
+                height={405}
                 loading="lazy"
                 decoding="async"
                 initial={{ scale: 1.07 }}
@@ -102,7 +104,7 @@ export const HowItWorksSection = memo(function HowItWorksSection() {
           </motion.article>
 
           {/* Card 2 — Animated Frosted Sentiment Bars & Counting Numbers */}
-          <motion.div style={isDesktop ? { y: cardMidY } : {}} className="h-full min-[900px]:will-change-transform">
+          <motion.div style={isDesktop ? { y: cardMidY } : {}} className="h-full">
           <motion.article
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}

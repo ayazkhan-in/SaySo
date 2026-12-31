@@ -17,6 +17,7 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 768,
   );
+  const [guideNearViewport, setGuideNearViewport] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,6 +60,27 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
   const cardScale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
   const cardY = useTransform(scrollYProgress, [0, 1], [28, 0]);
 
+  // Only load the 260 KB mobile guide avatar chunk when the user scrolls near #find-shop.
+  useEffect(() => {
+    if (!isMobile || guideNearViewport) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setGuideNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setGuideNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile, guideNearViewport]);
+
   return (
     <section
       ref={sectionRef}
@@ -68,7 +90,7 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
       <div className="mx-auto max-w-[1160px] px-[clamp(16px,4vw,32px)]">
         <motion.div
           style={isMobile ? {} : { scale: cardScale, y: cardY }}
-          className="glass-strong relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[26px] px-5 py-9 text-center sm:gap-[22px] sm:rounded-[32px] sm:px-[clamp(24px,5vw,56px)] sm:py-[clamp(40px,6vw,76px)] md:will-change-transform"
+          className="glass-strong relative flex flex-col items-center gap-[18px] overflow-hidden rounded-[26px] px-5 py-9 text-center sm:gap-[22px] sm:rounded-[32px] sm:px-[clamp(24px,5vw,56px)] sm:py-[clamp(40px,6vw,76px)]"
         >
           <div
             aria-hidden="true"
@@ -78,7 +100,7 @@ export const ShopLookupCta = memo(function ShopLookupCta({ onSelectListing }: Sh
             }}
           />
 
-          {isMobile && (
+          {isMobile && guideNearViewport && (
             <Suspense fallback={null}>
               <MobileShopGuide />
             </Suspense>

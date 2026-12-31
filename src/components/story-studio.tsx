@@ -28,7 +28,6 @@ import {
   type StoryLayout,
   type StoryThemeKey,
 } from "@/lib/story-themes";
-import { renderStoryBlob } from "@/lib/story-canvas";
 import { StoryCardPreview } from "@/components/story-card-preview";
 import { SectionHeading, useMediaQuery } from "@/components/scroll-primitives";
 import { cn } from "@/lib/utils";
@@ -91,8 +90,9 @@ export function StoryStudioSection({
     }
   };
 
-  const createStoryBlob = () =>
-    renderStoryBlob({
+  const createStoryBlob = async () => {
+    const { renderStoryBlob } = await import("@/lib/story-canvas");
+    return renderStoryBlob({
       shopName: vertical.name,
       ratio,
       tag: tplMeta.tag,
@@ -106,6 +106,7 @@ export function StoryStudioSection({
       logoTone: "auto",
       useAccentStars,
     });
+  };
 
   const handleDownload = async () => {
     const blob = await createStoryBlob();
@@ -156,7 +157,7 @@ export function StoryStudioSection({
         <motion.div
           ref={studioRef}
           style={isDesktop ? { scale: studioScale, y: studioY } : {}}
-          className="glass mt-[clamp(24px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[26px] p-2.5 sm:rounded-[32px] sm:p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:will-change-transform"
+          className="glass mt-[clamp(24px,4vw,44px)] grid grid-cols-1 overflow-hidden rounded-[26px] p-2.5 sm:rounded-[32px] sm:p-3 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
         >
           {/* Left: Calm, Airy Live Story Preview Stage */}
           <div
@@ -334,9 +335,12 @@ export function StoryStudioSection({
                     >
                       {t.bgImage && (
                         <img
-                          src={t.bgImage}
+                          src={t.bgThumb ?? t.bgImage}
                           alt=""
                           loading="lazy"
+                          decoding="async"
+                          width={160}
+                          height={284}
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}

@@ -13,6 +13,7 @@ import { Footer } from "@/components/footer";
 import { ScrollAtmosphere, ScrollProgressBar } from "@/components/scroll-primitives";
 import { VERTICALS, type ShopListing, type VerticalKey } from "@/lib/sayso-data";
 import { navigate, useLocationPath } from "@/lib/router";
+import { SmoothScroll, smoothScrollTo } from "@/lib/smooth-scroll";
 
 // Lazy-load non-critical chunks (avatar engine + ajv schema validator, modal, and full MVP app) to keep initial TTI fast.
 const CompanionBot = lazy(() =>
@@ -31,6 +32,7 @@ export function App() {
   const [activeVertical, setActiveVertical] = useState<VerticalKey>("cafe");
   const [modalListing, setModalListing] = useState<ShopListing | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [showCompanion, setShowCompanion] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -45,10 +47,43 @@ export function App() {
     };
   }, []);
 
+  // Defer the 260 KB avatar bundle until idle on desktop so initial load & mobile stay light.
+  useEffect(() => {
+    if (isAppRoute || typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    if (!mq.matches) return;
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setShowCompanion(true);
+    };
+
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(activate, { timeout: 2200 });
+    } else {
+      timeoutId = globalThis.setTimeout(activate, 1800) as unknown as number;
+    }
+
+    const onFirstScroll = () => activate();
+    window.addEventListener("scroll", onFirstScroll, { passive: true, once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("scroll", onFirstScroll);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) globalThis.clearTimeout(timeoutId);
+    };
+  }, [isAppRoute]);
+
   const handleSelectVerticalFromGrid = useCallback(
     (key: VerticalKey) => {
       setActiveVertical(key);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      smoothScrollTo(0, { duration: 0.65 });
       showToast(`Previewing ${VERTICALS[key].name}`);
     },
     [showToast],
@@ -82,6 +117,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <SmoothScroll paused={modalListing !== null} />
       <ScrollAtmosphere />
       <ScrollProgressBar />
 
@@ -104,9 +140,11 @@ export function App() {
 
       <Footer />
 
-      <Suspense fallback={null}>
-        <CompanionBot hidden={modalListing !== null} />
-      </Suspense>
+      {showCompanion && (
+        <Suspense fallback={null}>
+          <CompanionBot hidden={modalListing !== null} />
+        </Suspense>
+      )}
 
       {modalListing !== null && (
         <Suspense fallback={null}>

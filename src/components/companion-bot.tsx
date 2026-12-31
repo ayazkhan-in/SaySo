@@ -16,6 +16,7 @@ import {
 import type { AvatarHandle } from "@bible-strong/avatar-react";
 import type { GestureName } from "@bible-strong/avatar-core";
 import { OneeAvatar } from "@/lib/onee-character";
+import { smoothScrollTo } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
 
 type BubbleSide = "left" | "right" | "bottom";
@@ -469,11 +470,11 @@ export const CompanionBot = memo(function CompanionBot({ hidden = false }: Compa
 
   const scrollToStop = useCallback((target: CompanionStop) => {
     if (target.sectionId === "top") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      smoothScrollTo(0, { duration: 0.65 });
       return;
     }
     const el = document.getElementById(target.sectionId);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) smoothScrollTo(el, { duration: 0.65 });
   }, []);
 
   const handleNext = useCallback(() => {
